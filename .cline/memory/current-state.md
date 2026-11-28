@@ -113,8 +113,7 @@
   167/57/24/17/39 sentences for beatitudo/operatio/philosophus/opus/accido1
   (304 overall; the 5/4/3 `mixed` classifications for the first three are
   included). With the `accido1` form rows (`accidens`… vs `accidit`…), 42
-  sentences are selected and the verb items carry `preferred=gebeuren` with their
-  own examples.
+  sentences are selected and the verb items carry `preferred=gebeuren`.
 - A full `terminology_workflow.sh glossary --lemma philosophus` run (live API,
   24 sentences) produced `50-terminology/30_translation`, merged 4,409
   translations, and verification reported philosophus 24 → 0 non-conforming and

@@ -191,23 +191,6 @@ def classify(preferred: str, definitions: list[str], translation: str) -> tuple[
     return ("missing", present, other)
 
 
-def example_translations(
-    index: dict[str, list[EntryRef]],
-    lemma: str,
-    preferred: str,
-    translations: dict[str, str],
-    limit: int,
-) -> list[dict[str, str]]:
-    """Return up to ``limit`` short sentences that already use the preferred term."""
-    candidates: list[tuple[int, int, str]] = []
-    for ref in index.get(lemma, []):
-        translation = translations.get(ref.sentence_id, "")
-        if translation and term_present(preferred, translation):
-            candidates.append((len(translation), int(ref.sentence_id), translation))
-    candidates.sort()
-    return [{"translation": text} for _length, _sid, text in candidates[:limit]]
-
-
 def locked_terms(
     lemmas: list[str],
     current: str,
@@ -248,7 +231,6 @@ def plan_lemma(
     finder: LatinFormFinder,
     *,
     include_all: bool,
-    example_limit: int,
     strict: bool,
     allow_unknown_forms: bool,
     preferred: dict[str, str],
@@ -281,12 +263,6 @@ def plan_lemma(
         else:
             logger.warning(message)
 
-    examples: dict[str, list[dict[str, str]]] = {}
-    for row in rows:
-        if row.translation and row.translation not in examples:
-            examples[row.translation] = example_translations(
-                index, lemma, row.translation, translations, example_limit
-            )
     items: list[dict] = []
     plan_rows: list[list[str]] = []
     uncovered: set[str] = set()
@@ -344,7 +320,6 @@ def plan_lemma(
                 "forms": group.forms,
                 "preferred": group.preferred,
                 "definitions": definitions,
-                "examples": examples.get(group.preferred, []),
             })
         if not terms:
             continue
@@ -423,8 +398,6 @@ def main() -> None:
     parser.add_argument("--glossary-dir", help="glossary directory (default: <run>/25_glossary)")
     parser.add_argument("--sentences-per-request", type=int, default=50,
                         help="sentences per review request (default: 50)")
-    parser.add_argument("--examples", type=int, default=2,
-                        help="preferred-translation examples per item (default: 2)")
     parser.add_argument("--all", action="store_true",
                         help="also review sentences that already conform")
     parser.add_argument("--strict", action="store_true",
@@ -437,8 +410,6 @@ def main() -> None:
 
     if args.sentences_per_request < 1:
         parser.error("--sentences-per-request must be at least 1")
-    if args.examples < 0:
-        parser.error("--examples must not be negative")
 
     run_dir = Path(args.run_dir).resolve()
     term_dir = (Path(args.terminology_dir) if args.terminology_dir
@@ -487,7 +458,6 @@ def main() -> None:
                 translations,
                 finder,
                 include_all=args.all,
-                example_limit=args.examples,
                 strict=args.strict,
                 allow_unknown_forms=args.allow_unknown_forms,
                 preferred=preferred,

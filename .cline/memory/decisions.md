@@ -151,8 +151,8 @@ rows plus the model's per-sentence exception mechanism cover the same cases more
 readably.
 
 **Per-item prompt content:** the Latin source, the current Dutch translation,
-the target lemma entry (forms, preferred rendering, glossary definitions, 2
-preferred-translation examples from the same run) and `locked_terms` from
+the target lemma entry (forms, preferred rendering, glossary definitions) and
+`locked_terms` from
 earlier lemma passes. Corpus `references` are deliberately not sent: for
 `beatitudo` they use "geluk" in 285 of 413 sentences and would pull the model
 back to the inconsistent term. Only sentences whose rendering differs from the

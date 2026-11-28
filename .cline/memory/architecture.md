@@ -116,8 +116,8 @@ list of Latin surface forms (empty = lemma-wide default). The plan enumerates
 all forms from the run's own glossary lemmas with `terminology_forms.py` and
 maps them to form-specific or default rows. Only non-conforming sentences
 (`missing` or `mixed`) are sent; model items contain the Latin source, current
-translation, target terms (forms, preferred rendering, definitions, examples)
-and locked terms. Output terms carry `applied`, `rendering` and `reason`;
+translation, target terms (forms, preferred rendering, definitions) and
+locked terms. Output terms carry `applied`, `rendering` and `reason`;
 declined terms land in `exceptions.csv` and are legitimate.
 
 `terminology_common.py` holds the reviewed-CSV parser, run loaders, strict

@@ -27,7 +27,6 @@
 #   --lemma NAME                  only process this lemma (repeatable)
 #   --terminology-dir DIR         output root (default: run-<tag>/50-terminology)
 #   --sentences-per-request N     sentences per request (default: 50)
-#   --examples N                  preferred-translation examples per item (default: 2)
 #   --openai-model MODEL          passed to batch_translate.py
 #   --reasoning-effort EFFORT     passed to batch_translate.py
 #   --api-key KEY                 passed to batch_translate.py
@@ -56,7 +55,6 @@ shift
 REVIEW_CSV=""
 TERMINOLOGY_DIR=""
 SENTENCES_PER_REQUEST=50
-EXAMPLES=2
 MAX_CHANGE_RATIO=0.5
 DRY_RUN=0
 FORCE=0
@@ -70,7 +68,6 @@ while [[ $# -gt 0 ]]; do
         --terminology-dir)       TERMINOLOGY_DIR="$2"; shift 2 ;;
         --lemma)                 LEMMAS+=("$2"); shift 2 ;;
         --sentences-per-request) SENTENCES_PER_REQUEST="$2"; shift 2 ;;
-        --examples)              EXAMPLES="$2"; shift 2 ;;
         --max-change-ratio)      MAX_CHANGE_RATIO="$2"; shift 2 ;;
         --openai-model|--reasoning-effort|--api-key)
             TRANSLATE_ARGS+=("$1" "$2"); shift 2 ;;
@@ -124,7 +121,6 @@ done
     --review-csv "$REVIEW_CSV" \
     --terminology-dir "$TERM_DIR" \
     --sentences-per-request "$SENTENCES_PER_REQUEST" \
-    --examples "$EXAMPLES" \
     --dry-run "${LEMMA_ARGS[@]}"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -164,8 +160,7 @@ for lemma in "${LEMMA_LIST[@]}"; do
         --terminology-dir "$TERM_DIR" \
         --layer "$LAYER" \
         --sentences-per-request "$SENTENCES_PER_REQUEST" \
-        --examples "$EXAMPLES" \
-        --lemma "$lemma"
+            --lemma "$lemma"
 
     safe_lemma="${lemma//[^[:alnum:]_.-]/_}"
     request_dir="$PLAN_DIR/requests/$safe_lemma"

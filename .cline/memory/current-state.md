@@ -131,7 +131,16 @@
   all new Python files pass `py_compile`; the new schema passes
   `batch_translate.check_strict_schema_compatibility`.
 
-## Not yet verified end-to-end
+- `terminology_apply.py --report-only` rebuilt the report for `run-glossary`
+  from the existing revisions: 277 changed sentences (beatitudo 166, operatio
+  54, philosophus 24, opus 16, accido1 19), each shown with Latin, original and
+  new translation and the lemma/rendering in bold. The per-lemma CSVs gained
+  `source` and `forms` columns. After adding regular verb forms to
+  `strict_variants`, the accido1 unverified count dropped from 38 to 30
+  (`gebeurt` is now recognised as a form of `gebeuren`); the remaining 30 are
+  genuine cases where the model reported `bijkomstigheid` but the sentence uses
+  the adverb `bijkomstig`.
+
 ## Not yet verified end-to-end
 
 - A full workflow run (stages 1–5) has not been executed in this session:

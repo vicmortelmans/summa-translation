@@ -128,8 +128,9 @@ counts as “gelukzaligheid” (the `-heid` root rule), so 18 beatitudo sentence
 were falsely classified `mixed`; “bijkomstig” counts as “bijkomstigheid”.
 
 **Solution:** terminology planning/verification uses
-`terminology_common.strict_variants()`, which only inflects the whole word
-(plural/definite/spelling changes) and does not strip derivational suffixes.
+`terminology_common.strict_variants()`, which inflects the whole word
+(plural/definite/spelling changes, regular verb forms such as
+`gebeuren → gebeurt/gebeurde/gebeurd`) and does not strip derivational suffixes.
 The inventory and consistency analysis keep their original, looser matching for
 backward compatibility. Expect the plan to select a few more sentences than the
 inventory found (e.g. 39 vs 19 for accido1 without form rows, 42 with the verb

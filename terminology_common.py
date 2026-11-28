@@ -254,6 +254,21 @@ def strict_variants(term: str) -> frozenset[str]:
         out.update({term[:-4] + "heden", term[:-1] + "s"})
     if term.endswith("ing") and len(term) > 4:
         out.update({term + "en", term + "s"})
+    if term.endswith("en") and len(term) > 3:
+        # Regular verb forms: gebeuren -> gebeurt, gebeurde, gebeurd.
+        root = term[:-2]
+        voiceless = root.endswith(("t", "k", "f", "s", "x", "ch", "p"))
+        past = "te" if voiceless else "de"
+        participle = "t" if voiceless else "d"
+        out.update({
+            root,
+            root + "t",
+            root + past,
+            root + past + "n",
+            "ge" + root + participle,
+            root + "end",
+            root + "ende",
+        })
     return frozenset(out)
 
 

@@ -98,6 +98,13 @@ edited `glossary-consistency/inter-batch-lemmata-disambiguation.csv` (save it as
 | merge | `batch_merge.py` | `40-merge/translations.json`, `tokens.json` |
 | verify | `glossary_application_inventory.py`, `analyse_glossary_consistency.py`, `terminology_verify.py` | `50_verification/` (`glossary-application-inventory.csv`, `glossary-consistency/`, `comparison.csv`, `report.md`) |
 
+`terminology_apply.py` writes `40_changes/report.md` with a per-lemma section
+for every sentence whose translation changed: the Latin source with the lemma's
+forms in bold, the original translation, the new translation with the applied
+rendering in bold, and any verification flags. `--report-only` rebuilds the
+per-lemma change CSVs, summaries and report from the existing plan/revision
+files without applying the layer again.
+
 Lemmas are processed sequentially in review-file order: plan → one
 `batch_translate.py` call per part → apply. The next lemma is planned against
 the corrected layer and receives `locked_terms` for terms already harmonised in

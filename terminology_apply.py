@@ -25,6 +25,7 @@ import argparse
 import csv
 import difflib
 import logging
+import re
 import shlex
 import shutil
 import sys
@@ -185,6 +186,8 @@ def verify_revision(
         rows.append({
             "lemma": term.get("lemma", ""),
             "sentence_id": str(item["id"]),
+            "source": item.get("source", ""),
+            "forms": ";".join(term.get("forms", [])),
             "applied": "yes" if applied else "no",
             "rendering": rendering,
             "preferred": preferred,
@@ -251,8 +254,9 @@ def copy_revision_tokens(review_dir: Path, lemma: str, output_layer: Path) -> No
 
 
 CHANGE_COLUMNS = [
-    "lemma", "sentence_id", "applied", "rendering", "preferred", "reason",
-    "verification", "change_ratio", "dutch_matches", "flags", "before", "after",
+    "lemma", "sentence_id", "source", "forms", "applied", "rendering",
+    "preferred", "reason", "verification", "change_ratio", "dutch_matches",
+    "flags", "before", "after",
 ]
 EXCEPTION_COLUMNS = ["lemma", "sentence_id", "rendering", "reason", "before", "after"]
 
@@ -271,25 +275,76 @@ def aggregate(changes_dir: Path, name: str, columns: list[str], *, exceptions: b
     write_csv(changes_dir / name, columns, rows)
 
 
-def write_report(changes_dir: Path) -> None:
-    """Write a compact Markdown report from the per-lemma summaries."""
+def md_escape(text: str) -> str:
+    """Escape the characters that Markdown would interpret."""
+    return (text.replace("\\", "\\\\").replace("*", "\\*")
+            .replace("_", "\\_").replace("`", "\\`"))
+
+
+def highlight(text: str, terms: list[str]) -> str:
+    """Bold every whole-word occurrence of ``terms`` in ``text``."""
+    escaped = md_escape(text)
+    patterns = [md_escape(term) for term in terms if term]
+    if not patterns:
+        return escaped
+    pattern = "|".join(
+        re.escape(term) for term in sorted(set(patterns), key=len, reverse=True)
+    )
+    return re.sub(rf"(?<!\w)({pattern})(?!\w)", r"**\1**", escaped, flags=re.IGNORECASE)
+
+
+def load_request_index(plan_dir: Path | None) -> dict[str, dict]:
+    """Load request items by sentence id, used for Latin source and forms."""
+    index: dict[str, dict] = {}
+    if plan_dir is None:
+        return index
     import json
-    summaries = []
+    for path in sorted((plan_dir / "requests").glob("*/part*.json")):
+        with path.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        for item in payload:
+            index[str(item["id"])] = item
+    return index
+
+
+
+def write_report(changes_dir: Path, plan_dir: Path | None = None) -> None:
+    """Write the Markdown report with the changed sentences per lemma."""
+    import json
+    summaries: dict[str, dict] = {}
     for path in sorted((changes_dir / "summary").glob("*.json")):
         with path.open("r", encoding="utf-8") as handle:
-            summaries.append(json.load(handle))
+            summary = json.load(handle)
+        summaries[summary["lemma"]] = summary
+
+    rows_by_lemma: dict[str, list[dict]] = {}
+    for path in sorted(changes_dir.glob("*.csv")):
+        if path.name in {"changes.csv", "exceptions.csv"} or path.name.startswith("exceptions-"):
+            continue
+        for row in read_csv_rows(path):
+            lemma = row.get("lemma", "")
+            if lemma:
+                rows_by_lemma.setdefault(lemma, []).append(row)
+
+    requests = load_request_index(plan_dir)
     lines = ["# Terminology harmonisation report", ""]
-    if not summaries:
+    ordered = list(summaries) + sorted(set(rows_by_lemma) - set(summaries))
+    if not ordered:
         lines.append("No lemmas applied yet.")
     else:
         lines.extend([
-            "| lemma | planned | applied | kept | unverified | large changes |",
-            "| --- | ---: | ---: | ---: | ---: | ---: |",
+            "| lemma | planned | applied | kept | unverified | changed | large changes |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ])
-        for item in summaries:
+        for lemma in ordered:
+            item = summaries.get(lemma, {})
+            lemma_rows = rows_by_lemma.get(lemma, [])
+            changed = len({row["sentence_id"] for row in lemma_rows
+                           if row.get("before", "") != row.get("after", "")})
             lines.append(
-                f"| **{item['lemma']}** | {item['planned']} | {item['applied']} "
-                f"| {item['kept']} | {item['unverified']} | {item['large_changes']} |"
+                f"| **{lemma}** | {item.get('planned', '')} | {item.get('applied', '')} "
+                f"| {item.get('kept', '')} | {item.get('unverified', '')} "
+                f"| {changed} | {item.get('large_changes', '')} |"
             )
     lines.extend([
         "",
@@ -301,7 +356,133 @@ def write_report(changes_dir: Path) -> None:
         "apply, or a locked term disappeared.",
         "",
     ])
+
+    for lemma in ordered:
+        lemma_rows = rows_by_lemma.get(lemma, [])
+        changed_rows = [row for row in lemma_rows
+                        if row.get("before", "") != row.get("after", "")]
+        if not changed_rows:
+            continue
+        by_sentence: dict[str, list[dict]] = {}
+        for row in changed_rows:
+            by_sentence.setdefault(row["sentence_id"], []).append(row)
+        summary = summaries.get(lemma, {})
+        reviewed = summary.get("sentences", len({row["sentence_id"] for row in lemma_rows}))
+        lines.extend([
+            f"## {lemma}",
+            "",
+            f"**{len(by_sentence)} of {reviewed} reviewed sentences changed.**",
+            "",
+        ])
+        for sentence_id in sorted(by_sentence, key=int):
+            sentence_rows = by_sentence[sentence_id]
+            request = requests.get(sentence_id, {})
+            source = next((row.get("source") for row in sentence_rows
+                           if row.get("source")), request.get("source", ""))
+            forms: list[str] = []
+            renderings: list[str] = []
+            for row in sentence_rows:
+                row_forms = [part for part in (row.get("forms") or "").split(";") if part]
+                if not row_forms and request:
+                    row_forms = [
+                        form
+                        for term in request.get("terms", [])
+                        if term.get("lemma") == lemma
+                        for form in term.get("forms", [])
+                    ]
+                forms.extend(row_forms)
+                renderings.append(row.get("rendering") or row.get("preferred", ""))
+            before = sentence_rows[0].get("before", "")
+            after = sentence_rows[0].get("after", "")
+            unverified = sorted({
+                row.get("flags", "") for row in sentence_rows
+                if row.get("verification") == "unverified" and row.get("flags")
+            })
+            lines.extend([
+                f"### {sentence_id}",
+                "",
+                f"- **Latin:** {highlight(source, forms)}",
+                f"- **Original:** {md_escape(before)}",
+                f"- **New:** {highlight(after, renderings)}",
+            ])
+            if unverified:
+                lines.append(f"- **Unverified:** {md_escape('; '.join(unverified))}")
+            lines.append("")
     (changes_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def build_lemma_changes(
+    plan_dir: Path,
+    review_dir: Path,
+    lemma: str,
+    *,
+    max_change_ratio: float,
+    check_counts: bool,
+    expected_ids: set[str] | None = None,
+) -> tuple[list[dict], list[dict], dict[str, dict], list[dict], list[dict], dict]:
+    """Validate the revisions of one lemma and build its change rows."""
+    plan_rows = load_plan(plan_dir, lemma)
+    items = load_requests(plan_dir, lemma)
+    revisions = load_revisions(review_dir, lemma)
+    expected = expected_ids or {str(item["id"]) for item in items}
+    if set(revisions) != expected:
+        missing = sorted(expected - set(revisions))
+        extra = sorted(set(revisions) - expected)
+        raise ValueError(
+            f"{lemma}: revision ids do not match the plan "
+            f"(missing {missing[:5]}, extra {extra[:5]})"
+        )
+    lemma_changes: list[dict] = []
+    for item in items:
+        rows, _flags = verify_revision(
+            item,
+            revisions[str(item["id"])],
+            max_change_ratio=max_change_ratio,
+            check_counts=check_counts,
+        )
+        lemma_changes.extend(rows)
+    exceptions = [
+        {key: row[key] for key in EXCEPTION_COLUMNS}
+        for row in lemma_changes if row["applied"] == "no"
+    ]
+    summary = {
+        "lemma": lemma,
+        "planned": len(plan_rows),
+        "sentences": len({row["sentence_id"] for row in plan_rows}),
+        "applied": sum(1 for row in lemma_changes if row["applied"] == "yes"),
+        "kept": sum(1 for row in lemma_changes if row["applied"] == "no"),
+        "unverified": sum(1 for row in lemma_changes
+                          if row["verification"] == "unverified"),
+        "changed": len({row["sentence_id"] for row in lemma_changes
+                        if row["before"] != row["after"]}),
+        "large_changes": sum(1 for row in lemma_changes
+                             if "large_change" in row["flags"]),
+        "under_rendered": sum(1 for row in lemma_changes
+                              if "under_rendered" in row["flags"]),
+    }
+    return plan_rows, items, revisions, lemma_changes, exceptions, summary
+
+
+def write_lemma_outputs(
+    changes_dir: Path,
+    lemma: str,
+    lemma_changes: list[dict],
+    exceptions: list[dict],
+    summary: dict,
+) -> None:
+    """Write the per-lemma change CSV, exception CSV and summary."""
+    write_csv(
+        changes_dir / f"{_safe_name(lemma)}.csv",
+        CHANGE_COLUMNS,
+        [[row[column] for column in CHANGE_COLUMNS] for row in lemma_changes],
+    )
+    write_csv(
+        changes_dir / f"exceptions-{_safe_name(lemma)}.csv",
+        EXCEPTION_COLUMNS,
+        [[row[column] for column in EXCEPTION_COLUMNS] for row in exceptions],
+    )
+    write_json(changes_dir / "summary" / f"{_safe_name(lemma)}.json", summary)
+
 
 
 def main() -> None:
@@ -324,6 +505,8 @@ def main() -> None:
                         help="flag sentences whose word change ratio exceeds this (default: 0.5)")
     parser.add_argument("--no-count-check", action="store_true",
                         help="do not flag possible under-rendering")
+    parser.add_argument("--report-only", action="store_true",
+                        help="rebuild changes.csv and report.md from the existing per-lemma files")
     args = parser.parse_args()
 
     run_dir = Path(args.run_dir).resolve()
@@ -355,6 +538,31 @@ def main() -> None:
         print("No planned lemmas found.", file=sys.stderr)
         sys.exit(1)
 
+    if args.report_only:
+        try:
+            for lemma in lemmas:
+                _plan, _items, _revisions, lemma_changes, exceptions, summary = build_lemma_changes(
+                    plan_dir,
+                    review_dir,
+                    lemma,
+                    max_change_ratio=args.max_change_ratio,
+                    check_counts=not args.no_count_check,
+                )
+                write_lemma_outputs(changes_dir, lemma, lemma_changes, exceptions, summary)
+                logger.info(
+                    "%s: %d sentences, %d applied, %d kept, %d unverified",
+                    lemma, summary["sentences"], summary["applied"], summary["kept"],
+                    summary["unverified"],
+                )
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        aggregate(changes_dir, "changes.csv", CHANGE_COLUMNS, exceptions=False)
+        aggregate(changes_dir, "exceptions.csv", EXCEPTION_COLUMNS, exceptions=True)
+        write_report(changes_dir, plan_dir)
+        logger.info("Report rebuilt: %s", changes_dir / "report.md")
+        return
+
     all_revisions: dict[str, dict] = {}
     all_changes: list[dict] = []
     all_exceptions: list[dict] = []
@@ -362,26 +570,14 @@ def main() -> None:
 
     try:
         for lemma in lemmas:
-            plan_rows = load_plan(plan_dir, lemma)
-            items = load_requests(plan_dir, lemma)
-            revisions = load_revisions(review_dir, lemma)
-            expected = {str(item["id"]) for item in items}
-            if set(revisions) != expected:
-                missing = sorted(expected - set(revisions))
-                extra = sorted(set(revisions) - expected)
-                raise ValueError(
-                    f"{lemma}: revision ids do not match the plan "
-                    f"(missing {missing[:5]}, extra {extra[:5]})"
-                )
-            lemma_changes: list[dict] = []
+            plan_rows, items, revisions, lemma_changes, exceptions, summary = build_lemma_changes(
+                plan_dir,
+                review_dir,
+                lemma,
+                max_change_ratio=args.max_change_ratio,
+                check_counts=not args.no_count_check,
+            )
             for item in items:
-                rows, _flags = verify_revision(
-                    item,
-                    revisions[str(item["id"])],
-                    max_change_ratio=args.max_change_ratio,
-                    check_counts=not args.no_count_check,
-                )
-                lemma_changes.extend(rows)
                 sentence_id = str(item["id"])
                 if sentence_id in all_revisions:
                     raise ValueError(
@@ -389,36 +585,9 @@ def main() -> None:
                         "run terminology_apply.py once per lemma (as the workflow does)"
                     )
                 all_revisions[sentence_id] = revisions[sentence_id]
-            exceptions = [
-                {key: row[key] for key in EXCEPTION_COLUMNS}
-                for row in lemma_changes if row["applied"] == "no"
-            ]
             all_changes.extend(lemma_changes)
             all_exceptions.extend(exceptions)
-            write_csv(
-                changes_dir / f"{_safe_name(lemma)}.csv",
-                CHANGE_COLUMNS,
-                [[row[column] for column in CHANGE_COLUMNS] for row in lemma_changes],
-            )
-            write_csv(
-                changes_dir / f"exceptions-{_safe_name(lemma)}.csv",
-                EXCEPTION_COLUMNS,
-                [[row[column] for column in EXCEPTION_COLUMNS] for row in exceptions],
-            )
-            summary = {
-                "lemma": lemma,
-                "planned": len(plan_rows),
-                "sentences": len({row["sentence_id"] for row in plan_rows}),
-                "applied": sum(1 for row in lemma_changes if row["applied"] == "yes"),
-                "kept": sum(1 for row in lemma_changes if row["applied"] == "no"),
-                "unverified": sum(1 for row in lemma_changes
-                                  if row["verification"] == "unverified"),
-                "large_changes": sum(1 for row in lemma_changes
-                                     if "large_change" in row["flags"]),
-                "under_rendered": sum(1 for row in lemma_changes
-                                      if "under_rendered" in row["flags"]),
-            }
-            write_json(changes_dir / "summary" / f"{_safe_name(lemma)}.json", summary)
+            write_lemma_outputs(changes_dir, lemma, lemma_changes, exceptions, summary)
             logger.info(
                 "%s: %d sentences, %d applied, %d kept, %d unverified",
                 lemma, summary["sentences"], summary["applied"], summary["kept"],
@@ -434,7 +603,7 @@ def main() -> None:
 
     aggregate(changes_dir, "changes.csv", CHANGE_COLUMNS, exceptions=False)
     aggregate(changes_dir, "exceptions.csv", EXCEPTION_COLUMNS, exceptions=True)
-    write_report(changes_dir)
+    write_report(changes_dir, plan_dir)
     logger.info("Corrected layer: %s", output_layer)
     logger.info("Changes: %d, exceptions: %d", len(all_changes), len(all_exceptions))
     logger.info("Report: %s", changes_dir / "report.md")

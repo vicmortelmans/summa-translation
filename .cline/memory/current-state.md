@@ -57,11 +57,20 @@
   `prompts/terminology-review.txt`, applies the revisions per lemma into
   `run-<tag>/50-terminology/30_translation/`, writes changes/exceptions/summary
   reports, merges, and re-runs the inventory/analysis on the corrected layer.
-- Optional Axters context in the plan: `terminology_plan.py --axters [FILE]`
-  (workflow `--axters`/`--axters-file`) attaches the relevant Axters
-  expressions/examples to each term.  The default file is
-  `axters-vanzon/axters_5_lemmata.json`; the option is off by default and does
-  not change requests unless requested.
+- Optional compact Axters evidence in the plan:
+  `terminology_plan.py --axters [FILE]` (workflow
+  `--axters`/`--axters-file`) adds an `axters` object per term with all sense
+  descriptions/renderings and capped expressions/examples (default 3/1 per
+  sense; `--axters-max-expressions`, `--axters-max-examples`,
+  `--axters-full`).  The default file is
+  `axters-vanzon/axters_5_lemmata.json`; the option is off by default.
+- Terminology review output now requires an `exception` category
+  (`none`, `part_of_speech`, `proper_name`, `fixed_expression`,
+  `different_sense`, `axters_match`, `other`).  `axters_match` requires a
+  specific, semantically close Axters expression/example; merely listing an
+  alternative is not enough.  `terminology_apply.py` flags missing, unknown or
+  generic exception reasons as unverified and reports `invalid_exceptions`;
+  `changes.csv`/`exceptions.csv` include the exception category.
 - Stage 7 of `batch_workflow.sh` writes
   `glossary-consistency/lemma_form_inventory.csv` (every Latin form of every
   candidate lemma, with counts). The analysis CSV header is now
@@ -151,13 +160,24 @@
   reused, philosophus was reviewed in 24 sentences; verification reports
   beatitudo 162 → 0 and philosophus 24 → 0 non-conforming, both no longer
   candidates.
-- Axters enrichment: a plan for all five review lemmas into `/tmp` attached
-  all senses of each entry — beatitudo 24 expressions + 9 examples, operatio
-  24 + 10, philosophus 0 + 1, opus 19 + 0 and accido1 17 + 6; `accido1`
-  resolved to `accidens`.  Without `--axters` the terms kept exactly
-  `definitions, forms, lemma, preferred`, and
-  `terminology_workflow.sh ... --axters --dry-run` resolved all five entries.
-  `--axters-file` is accepted, and `py_compile` + `bash -n` pass.
+- Compact Axters evidence: the beatitudo requests carry an `axters` object
+  with two senses, source-related expressions/examples and at most 3
+  expressions + 1 example per sense; near-verbatim examples get an
+  `axters.match` hint.  Part02 input is ~17k tokens (full Axters: 82,407).
+- A no-match compact control (`50-terminology_compact_20261129`, beatitudo
+  only, earlier prompt/schema) applied 167/167 and left 2 non-conforming
+  (10829, 11219).
+- Final match-enabled test (`50-terminology_strict_20261129`, beatitudo only):
+  140 applied, 27 kept (all `axters_match`), 4 unverified, 155 changed,
+  28 non-conforming after.  Three examples received the strict `axters.match`
+  hint; the model additionally used compact expressions/examples.  Exceptions
+  and `invalid_exceptions` are visible in the report.  The range (2 → 28) shows
+  the desired evidence-sensitive behaviour, but the number of exceptions is
+  model-dependent and should be reviewed.
+- Without `--axters` the term shape remains the original
+  `definitions, forms, lemma, preferred`.  `--axters-file`,
+  `--axters-max-expressions`, `--axters-max-examples` and `--axters-full` are
+  accepted; `py_compile`, schema strict-compatibility and `bash -n` pass.
 
 ## Not yet verified end-to-end
 

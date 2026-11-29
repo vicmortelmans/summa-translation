@@ -12,10 +12,11 @@ The input is the human-reviewed
 * classifies each sentence as ``conforming``, ``mixed`` or ``missing``;
 * writes review requests for the sentences that need attention.
 
-With ``--axters`` the request terms also carry the Axters expressions
-(``uitdrukkingen``) and examples (``voorbeelden``) of every sense of the
-resolved entry, tagged with their sense id.  The option is off by default and
-uses ``axters-vanzon/axters_5_lemmata.json`` unless a file is given.
+With ``--axters`` the request terms also carry a compact ``axters`` object:
+sense descriptions and renderings, plus a few expressions/examples per sense
+(defaults 3 and 1).  The preferred rendering stays the binding policy; the
+Axters material is reference evidence for exceptions.  The option is off by
+default and uses ``axters-vanzon/axters_5_lemmata.json`` unless a file is given.
 
 Requests are written to ``<run>/50-terminology/10_plan/requests/<lemma>/`` and
 the planned decisions to ``<run>/50-terminology/10_plan/plan/<lemma>.csv``.
@@ -249,6 +250,8 @@ def plan_lemma(
     preferred: dict[str, str],
     lemmas: list[str],
     axters_entries: list[dict] | None = None,
+    axters_max_expressions: int | None = 3,
+    axters_max_examples: int | None = 1,
 ) -> tuple[list[list[str]], list[dict], LemmaReport]:
     """Build the plan rows and review items for one lemma."""
     report = LemmaReport(lemma=lemma)
@@ -346,7 +349,12 @@ def plan_lemma(
                 "definitions": definitions,
             }
             if axters_entry:
-                extra = axters_term_data(axters_entry, lemma)
+                extra = axters_term_data(
+                    axters_entry,
+                    ref.source,
+                    max_expressions=axters_max_expressions,
+                    max_examples=axters_max_examples,
+                )
                 if extra:
                     term.update(extra)
             terms.append(term)
@@ -435,14 +443,28 @@ def main() -> None:
                         help="do not warn about reviewed forms absent from this run")
     parser.add_argument("--axters", "--axters-file", dest="axters", nargs="?",
                         const=str(DEFAULT_AXTERS_FILE), default=None, metavar="FILE",
-                        help="include Axters expressions/examples from FILE "
+                        help="include compact Axters evidence from FILE "
                              f"(default: {DEFAULT_AXTERS_FILE})")
+    parser.add_argument("--axters-max-expressions", type=int, default=3,
+                        help="expressions per Axters sense (default: 3)")
+    parser.add_argument("--axters-max-examples", type=int, default=1,
+                        help="examples per Axters sense (default: 1)")
+    parser.add_argument("--axters-full", action="store_true",
+                        help="include all Axters expressions/examples (no caps)")
     parser.add_argument("--dry-run", "--validate-only", dest="dry_run", action="store_true",
                         help="validate the reviewed CSV and report counts without writing requests")
     args = parser.parse_args()
 
     if args.sentences_per_request < 1:
         parser.error("--sentences-per-request must be at least 1")
+    if args.axters_max_expressions < 0:
+        parser.error("--axters-max-expressions must be at least 0")
+    if args.axters_max_examples < 0:
+        parser.error("--axters-max-examples must be at least 0")
+    if args.axters_full and not args.axters:
+        args.axters = str(DEFAULT_AXTERS_FILE)
+    axters_max_expressions = None if args.axters_full else args.axters_max_expressions
+    axters_max_examples = None if args.axters_full else args.axters_max_examples
 
     run_dir = Path(args.run_dir).resolve()
     term_dir = (Path(args.terminology_dir) if args.terminology_dir
@@ -501,6 +523,8 @@ def main() -> None:
                 preferred=preferred,
                 lemmas=all_lemmas,
                 axters_entries=axters_entries,
+                axters_max_expressions=axters_max_expressions,
+                axters_max_examples=axters_max_examples,
             )
             reports.append(report)
             write_csv(
@@ -551,6 +575,8 @@ def main() -> None:
         "review_csv": str(review_path),
         "layer": str(layer),
         "axters_file": str(axters_path) if axters_path else None,
+        "axters_max_expressions": axters_max_expressions,
+        "axters_max_examples": axters_max_examples,
         "dry_run": args.dry_run,
         "lemmas": [
             {

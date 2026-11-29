@@ -181,3 +181,30 @@ usable, so a failed apply can be resumed without new API calls.
 The workflow reuses existing revision files unless `--force` is passed; after
 editing the reviewed CSV, pass `--force` so stale model output is not applied.
 
+## S11 — Full Axters context caused a “geluk” block in beatitudo
+
+**Symptom:** adding the full Axters entry (24 expressions + 9 examples per
+sentence) made one beatitudo request keep “geluk” for a contiguous 40-sentence
+block, despite the preferred rendering “zaligheid”.  The 82k-token request was
+11× the no-Axters request and Axters' examples were dominated by “geluk”.
+
+**Solution:** compact the evidence and make the policy explicit:
+
+- plan terms carry one `axters` object with all sense descriptions/renderings,
+  but only 3 expressions + 1 example per sense by default;
+- the prompt says the preferred rendering is the default and Axters is evidence;
+  a specific semantically close expression/example may justify an
+  `axters_match` exception, while a mere alternative list may not;
+- the output schema requires an `exception` category (including `axters_match`);
+- `terminology_apply.py` flags missing/unknown/generic exception reasons.
+
+A no-match compact control (`50-terminology_compact_20261129`) dropped part02
+from 82,407 to 25,277 tokens, applied 167/167 and ended with 2 non-conforming
+beatitudo occurrences.  Once the prompt admitted a specific `axters_match` and
+the plan added near-verbatim match hints, the model used Axters for 27
+exceptions (`50-terminology_strict_20261129`: 140 applied, 27 kept, 4
+unverified, 28 non-conforming).  That is the intended evidence-sensitive
+trade-off, but it needs review: Axters expressions such as “beatitudo hominis”
+can justify a different rendering in some sentences and not others.  Full
+Axters remains available with `--axters-full`.
+

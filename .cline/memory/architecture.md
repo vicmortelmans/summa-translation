@@ -120,15 +120,31 @@ all forms from the run's own glossary lemmas with `terminology_forms.py` and
 maps them to form-specific or default rows. Only non-conforming sentences
 (`missing` or `mixed`) are sent; model items contain the Latin source, current
 translation, target terms (forms, preferred rendering, definitions) and
-locked terms. Output terms carry `applied`, `rendering` and `reason`;
-declined terms land in `exceptions.csv` and are legitimate.
+locked terms. Output terms carry `applied`, `rendering`, `exception` and
+`reason`; declined terms land in `exceptions.csv`, but an exception without a
+valid category/reason is flagged as invalid.
 
-`--axters` (or `--axters-file FILE`) optionally enriches each term with the
-Axters expressions and examples of all senses of the resolved entry, tagged with
-their sense id; `terminology_axters.py` resolves the entry (exact headword or a
-run surface form, e.g. `accido1` → `accidens`) and adds `expressions`,
-`examples` and, when it differs, `axters_lemma`.  The workflow exposes the same
-as `--axters`/`--axters-file`; default is off.
+`--axters` (or `--axters-file FILE`) optionally adds a compact `axters` object
+to each term: all senses with their descriptions and Axters renderings, plus at
+most 3 expressions and 1 example per sense by default
+(`--axters-max-expressions`, `--axters-max-examples`, `--axters-full`).  Compact
+expressions/examples are filtered by shared content words with the sentence; a
+near-verbatim Axters example is marked as `axters.match`.
+`terminology_axters.py` resolves the entry (exact headword or a run surface form,
+e.g. `accido1` → `accidens`).  The preferred rendering is the default; a
+specific Axters expression/example that is semantically close to the target
+occurrence may justify another rendering (`axters_match`), but a mere
+alternative list may not.  Workflow options are `--axters`, `--axters-file`,
+`--axters-max-expressions`, `--axters-max-examples` and `--axters-full`;
+default is off.
+
+The review output adds `exception`
+(`none`, `part_of_speech`, `proper_name`, `fixed_expression`, `different_sense`,
+`axters_match`, `other`) next to `applied`/`rendering`/`reason`.
+`terminology_apply.py` rejects missing, unknown or generic exception reasons,
+flags them as unverified, and reports `invalid_exceptions`; it allows an
+`applied=false` exception to change the sentence when the declared alternative
+rendering is present.  The changes/exceptions CSVs carry the exception category.
 
 `terminology_common.py` holds the reviewed-CSV parser, run loaders, strict
 whole-word matching (`strict_variants`) and text helpers;

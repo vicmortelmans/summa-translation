@@ -6,9 +6,21 @@
         "lemma": {"type": "string"},
         "applied": {"type": "boolean"},
         "rendering": {"type": "string"},
+        "exception": {
+          "enum": [
+            "none",
+            "part_of_speech",
+            "proper_name",
+            "fixed_expression",
+            "different_sense",
+            "axters_match",
+            "other"
+          ],
+          "type": "string"
+        },
         "reason": {"type": "string"}
       },
-      "required": ["lemma", "applied", "rendering", "reason"],
+      "required": ["lemma", "applied", "rendering", "exception", "reason"],
       "type": "object"
     },
     "Revision": {

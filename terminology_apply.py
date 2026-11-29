@@ -10,7 +10,9 @@ Outputs (default under ``<run>/50-terminology``)::
     30_translation/batch<N>_<tag>.json     corrected layer, original filenames
     30_translation/tokens/                 base tokens + revision tokens
     40_changes/changes.csv                 one row per sentence x term
-    40_changes/exceptions.csv              terms the model declined to apply
+    40_changes/exceptions.csv              terms the model declined to apply;
+                                           invalid/missing exception reasons are
+                                           flagged and counted
     40_changes/summary/<lemma>.json
     40_changes/report.md
 
@@ -51,6 +53,24 @@ logger = logging.getLogger(__name__)
 PLAN_DIR_NAME = "10_plan"
 REVIEW_DIR_NAME = "20_review"
 CHANGES_DIR_NAME = "40_changes"
+
+EXCEPTION_TYPES = {
+    "none", "part_of_speech", "proper_name", "fixed_expression",
+    "different_sense", "axters_match", "other",
+}
+GENERIC_EXCEPTION_MARKERS = (
+    "huidige vertaling gebruikt",
+    "minimale wijziging",
+    "minimale terminologische wijziging",
+    "bestaande terminologische keuze",
+    "bestaande formulering",
+    "niet toegepast",
+    "onnodig wijzigen",
+    "current translation uses",
+    "minimal change",
+    "existing terminology",
+    "not applied",
+)
 
 
 def read_csv_rows(path: Path) -> list[dict]:
@@ -187,9 +207,12 @@ def verify_revision(
         rendering = str(result.get("rendering", "")).strip()
         preferred = str(term.get("preferred", ""))
         reason = str(result.get("reason", "")).strip()
+        exception_type = str(result.get("exception", "")).strip()
+        has_exception_field = "exception" in result
         term_flags = list(flags)
         if result.get("lemma") != term.get("lemma"):
             term_flags.append(f"lemma_mismatch:{result.get('lemma', '')}")
+        invalid_exception = False
         if applied:
             if not rendering:
                 rendering = preferred
@@ -198,14 +221,43 @@ def verify_revision(
                 term_flags.append("preferred_missing_after")
             if rendering and not term_present(rendering, after):
                 term_flags.append("rendering_missing_after")
+            if exception_type and exception_type != "none":
+                term_flags.append("exception_on_applied")
+                invalid_exception = True
             verification = "verified"
-            if any(flag.endswith("_after") or flag == "empty_rendering"
-                   for flag in term_flags):
+            if invalid_exception or any(
+                flag.endswith("_after") or flag == "empty_rendering"
+                for flag in term_flags
+            ):
                 verification = "unverified"
         else:
             verification = "kept"
-            if after != before:
+            if has_exception_field and exception_type in ("", "none"):
+                term_flags.append("missing_exception")
+                invalid_exception = True
+            if exception_type and exception_type not in EXCEPTION_TYPES:
+                term_flags.append(f"unknown_exception:{exception_type}")
+                invalid_exception = True
+            if not reason:
+                term_flags.append("missing_exception_reason")
+                invalid_exception = True
+            lowered_reason = reason.lower()
+            if any(marker in lowered_reason for marker in GENERIC_EXCEPTION_MARKERS):
+                term_flags.append("weak_exception_reason")
+                invalid_exception = True
+            if rendering and not term_present(rendering, after):
+                term_flags.append("exception_rendering_missing")
+                invalid_exception = True
+            changed_allowed = (
+                exception_type in EXCEPTION_TYPES
+                and exception_type != "none"
+                and rendering
+                and term_present(rendering, after)
+            )
+            if after != before and not changed_allowed:
                 term_flags.append("changed_but_not_applied")
+                invalid_exception = True
+            if invalid_exception:
                 verification = "unverified"
         dutch_matches = count_term(rendering or preferred, after)
         if check_counts and applied and dutch_matches < len(term.get("forms", [])):
@@ -218,6 +270,7 @@ def verify_revision(
             "applied": "yes" if applied else "no",
             "rendering": rendering,
             "preferred": preferred,
+            "exception": exception_type,
             "reason": reason,
             "verification": verification,
             "change_ratio": f"{ratio:.4f}",
@@ -282,10 +335,12 @@ def copy_revision_tokens(review_dir: Path, lemma: str, output_layer: Path) -> No
 
 CHANGE_COLUMNS = [
     "lemma", "sentence_id", "source", "forms", "applied", "rendering",
-    "preferred", "reason", "verification", "change_ratio", "dutch_matches",
-    "flags", "before", "after",
+    "preferred", "exception", "reason", "verification", "change_ratio",
+    "dutch_matches", "flags", "before", "after",
 ]
-EXCEPTION_COLUMNS = ["lemma", "sentence_id", "rendering", "reason", "before", "after"]
+EXCEPTION_COLUMNS = [
+    "lemma", "sentence_id", "rendering", "exception", "reason", "before", "after",
+]
 
 
 def aggregate(changes_dir: Path, name: str, columns: list[str], *, exceptions: bool) -> None:
@@ -360,8 +415,8 @@ def write_report(changes_dir: Path, plan_dir: Path | None = None) -> None:
         lines.append("No lemmas applied yet.")
     else:
         lines.extend([
-            "| lemma | planned | applied | kept | unverified | changed | large changes |",
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| lemma | planned | applied | kept | invalid exceptions | unverified | changed | large changes |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ])
         for lemma in ordered:
             item = summaries.get(lemma, {})
@@ -370,8 +425,9 @@ def write_report(changes_dir: Path, plan_dir: Path | None = None) -> None:
                            if row.get("before", "") != row.get("after", "")})
             lines.append(
                 f"| **{lemma}** | {item.get('planned', '')} | {item.get('applied', '')} "
-                f"| {item.get('kept', '')} | {item.get('unverified', '')} "
-                f"| {changed} | {item.get('large_changes', '')} |"
+                f"| {item.get('kept', '')} | {item.get('invalid_exceptions', '')} "
+                f"| {item.get('unverified', '')} | {changed} "
+                f"| {item.get('large_changes', '')} |"
             )
     lines.extend([
         "",
@@ -380,7 +436,7 @@ def write_report(changes_dir: Path, plan_dir: Path | None = None) -> None:
         "",
         "`unverified` rows need human inspection: the revised sentence does not "
         "contain the preferred rendering, the model changed a sentence it did not "
-        "apply, or a locked term disappeared.",
+        "apply, or an exception was missing, generic or inconsistent.",
         "",
     ])
 
@@ -486,6 +542,13 @@ def build_lemma_changes(
                              if "large_change" in row["flags"]),
         "under_rendered": sum(1 for row in lemma_changes
                               if "under_rendered" in row["flags"]),
+        "invalid_exceptions": sum(
+            1 for row in lemma_changes
+            if {"missing_exception", "missing_exception_reason",
+                "weak_exception_reason", "exception_on_applied",
+                "exception_rendering_missing"}
+            & set(row["flags"].split(";"))
+        ),
     }
     return plan_rows, items, revisions, lemma_changes, exceptions, summary
 

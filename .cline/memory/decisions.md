@@ -175,29 +175,67 @@ to re-running the translation or forcing every occurrence. Sequential
 per-lemma application lets later passes see earlier corrections and lock them;
 only three sentences in `run-glossary` contain two non-conforming candidates.
 
-## D8 — Optional Axters expressions/examples in terminology requests
+## D8 — Optional compact Axters evidence in terminology requests
 
-**Decision:** `terminology_plan.py --axters [FILE]` adds Axters'
-`uitdrukkingen` and `voorbeelden` to the request terms;
-`terminology_workflow.sh --axters` enables it with the default file
-`axters-vanzon/axters_5_lemmata.json`, and `--axters-file FILE` overrides the
-file.  It is off by default, so existing plans and revisions keep their current
-shape.
+**Decision:** `terminology_plan.py --axters [FILE]` optionally adds a compact
+`axters` object to each request term.  `terminology_workflow.sh --axters`
+enables it with `axters-vanzon/axters_5_lemmata.json`;
+`--axters-file FILE` overrides the file.  The default is off, so existing plans
+and revisions keep their shape.
 
 An entry is resolved by exact headword first; otherwise its headword must equal
-one of the run's surface forms (this maps the reviewed candidate `accido1` to
-the Axters headword `accidens`).  All senses of the resolved entry are attached,
-each expression/example tagged with its `sense` id.  Keeping the other senses is
-deliberate: they show where Axters uses a different rendering (e.g. `per
-accidens` under `accidens.1`, or `handeling` beside `werking` under
-`operatio.1`) and thus support the reviewer's exception decisions.  A term may
-gain `expressions: [{la, nl, sense, headword?, note?}]`,
-`examples: [{la, nl, sense, source?, translation_source?, used?, note?}]` and,
-when the Axters headword differs, `axters_lemma`.  The plan summary records the
-file and the resolved headword per lemma.
+one of the run's surface forms (this maps `accido1` to `accidens`).  The
+`axters` object contains the headword and all senses, but each sense is compact:
 
-**Rationale:** expressions and examples show how Axters uses the lemma and
-which Dutch renderings occur in fixed phrases.  The review prompt treats this
-material as reference only and forbids copying Axters' wording or 1937 spelling
-into the translation.
+```json
+"axters": {
+  "lemma": "beatitudo",
+  "senses": [{
+    "sense": "beatitudo.1",
+    "description": "...",
+    "renderings": ["geluk", "zaligheid", "gelukzaligheid"],
+    "expressions": [{"la": "...", "nl": ["..."], "sense": "beatitudo.1"}],
+    "examples": [{"la": "...", "nl": "...", "sense": "beatitudo.1",
+                  "source": "...", "used": "geluk"}]
+  }],
+  "match": {"kind": "example", "la": "...", "nl": "...", "rendering": "geluk",
+            "sense": "beatitudo.1", "similarity": 4,
+            "longest_run": 4, "coverage": 1.0}
+}
+```
+
+Defaults are **3 expressions and 1 example per sense**; `--axters-max-expressions
+N`, `--axters-max-examples N` and `--axters-full` control this.  In compact mode
+expressions/examples are also filtered by shared content words with the target
+sentence.  A `match` object is added only for a near-verbatim example
+(longest content-word run >= 4 and coverage >= 0.6); the prompt requires using
+its rendering as an `axters_match` exception.
+
+The full Axters run (24 expressions + 9 examples for every beatitudo sentence)
+inflated one request to ~82k input tokens and was followed by a 40-sentence
+“geluk” block.  The compact, no-match control used ~25k tokens and left 2
+non-conforming beatitudo sentences.  The final match-enabled run used ~17k
+tokens and produced 27 `axters_match` exceptions (140 applied, 4 unverified):
+Axters is now actually being used as evidence, but the result is more
+variant-heavy than the strict default-only run.
+
+**Default policy and evidence:** the preferred rendering is the default, but
+Axters may justify a **specific** exception.  A matching expression/example that
+is semantically close to the target occurrence can support another rendering
+(`axters_match`), even though a mere list of alternatives or an unrelated
+example cannot.  The prompt requires the model to cite the matching `la`
+phrase/sense.  The output schema requires
+`exception ∈ {none, part_of_speech, proper_name, fixed_expression,
+different_sense, axters_match, other}`.  `terminology_apply.py` flags
+`missing_exception`, `unknown_exception`, `missing_exception_reason`,
+`weak_exception_reason` (generic “current translation uses …” reasons) and
+`exception_on_applied`, and records `invalid_exceptions` in the
+summary/report.
+
+**Rationale:** Axters supplies useful sense and usage evidence, but its examples
+come from a different translator (often De Cock, 1937 spelling) and
+overwhelmingly use “geluk”.  Repeating the full entry for every sentence made
+that evidence dominate the preferred term.  Compaction plus a default-policy
+prompt (with a specific Axters-match exception) keeps the useful context while
+making non-compliance visible.
 

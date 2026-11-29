@@ -26,9 +26,12 @@
 #   --review-csv FILE             reviewed CSV (default: .reviewed.csv, else the plain file)
 #   --lemma NAME                  only process this lemma (repeatable)
 #   --terminology-dir DIR         output root (default: run-<tag>/50-terminology)
-#   --axters                      include Axters expressions/examples
+#   --axters                      include compact Axters evidence
 #                                 (default: axters-vanzon/axters_5_lemmata.json)
-#   --axters-file FILE            include Axters expressions/examples from FILE
+#   --axters-file FILE            include Axters evidence from FILE
+#   --axters-max-expressions N    expressions per sense (default: 3)
+#   --axters-max-examples N       examples per sense (default: 1)
+#   --axters-full                 include all Axters expressions/examples
 #   --sentences-per-request N     sentences per request (default: 50)
 #   --openai-model MODEL          passed to batch_translate.py
 #   --reasoning-effort EFFORT     passed to batch_translate.py
@@ -72,8 +75,11 @@ while [[ $# -gt 0 ]]; do
         --review-csv)            REVIEW_CSV="$2"; shift 2 ;;
         --terminology-dir)       TERMINOLOGY_DIR="$2"; shift 2 ;;
         --lemma)                 LEMMAS+=("$2"); shift 2 ;;
-        --axters)                AXTERS_ARGS=(--axters); shift ;;
-        --axters-file)           AXTERS_ARGS=(--axters "$2"); shift 2 ;;
+        --axters)                AXTERS_ARGS+=(--axters); shift ;;
+        --axters-file)           AXTERS_ARGS+=(--axters "$2"); shift 2 ;;
+        --axters-max-expressions) AXTERS_ARGS+=(--axters-max-expressions "$2"); shift 2 ;;
+        --axters-max-examples)   AXTERS_ARGS+=(--axters-max-examples "$2"); shift 2 ;;
+        --axters-full)           AXTERS_ARGS+=(--axters-full); shift ;;
         --sentences-per-request) SENTENCES_PER_REQUEST="$2"; shift 2 ;;
         --max-change-ratio)      MAX_CHANGE_RATIO="$2"; shift 2 ;;
         --openai-model|--reasoning-effort|--api-key)

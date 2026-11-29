@@ -137,7 +137,23 @@ inventory found (e.g. 39 vs 19 for accido1 without form rows, 42 with the verb
 split); the model can decline a form with `applied=false` and a reason (verbal
 use, different part of speech).
 
-## S9 — Testing the terminology workflow without spending API calls
+## S9 — Model returns an inflected form instead of the lemma
+
+**Symptom:** `terminology_apply.py` aborts with `sentence 11039: term order
+mismatch (beatitudo != beatitudine)` even though the translation is correct.
+
+**Cause:** the model copies the Latin surface form into the output `terms[].lemma`
+instead of the lemma from the request.  The output schema and prompt ask for the
+lemma, but labels are not needed to apply a revision.
+
+**Solution:** `pair_term_results()` matches results to request terms by unique
+lemma when possible and otherwise by position; the request term supplies the
+lemma, definitions and preferred rendering.  A mismatch is recorded in the
+`flags` column as `lemma_mismatch:<label>` instead of aborting the run.  The
+prompt now also says “never an inflected Latin form”.  Existing revisions remain
+usable, so a failed apply can be resumed without new API calls.
+
+## S10 — Testing the terminology workflow without spending API calls
 
 ```bash
 # 1. validate the review file and print plan counts

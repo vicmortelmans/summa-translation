@@ -12,6 +12,11 @@ The input is the human-reviewed
 * classifies each sentence as ``conforming``, ``mixed`` or ``missing``;
 * writes review requests for the sentences that need attention.
 
+With ``--axters`` the request terms also carry the Axters expressions
+(``uitdrukkingen``) and examples (``voorbeelden``) of every sense of the
+resolved entry, tagged with their sense id.  The option is off by default and
+uses ``axters-vanzon/axters_5_lemmata.json`` unless a file is given.
+
 Requests are written to ``<run>/50-terminology/10_plan/requests/<lemma>/`` and
 the planned decisions to ``<run>/50-terminology/10_plan/plan/<lemma>.csv``.
 The script performs no API calls.
@@ -20,6 +25,7 @@ Usage::
 
     ./env/bin/python terminology_plan.py run-glossary --dry-run
     ./env/bin/python terminology_plan.py run-glossary --lemma accido1
+    ./env/bin/python terminology_plan.py run-glossary --axters
 """
 
 from __future__ import annotations
@@ -32,6 +38,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from glossary_application_inventory import glossary_definitions
+from terminology_axters import (
+    DEFAULT_AXTERS_FILE,
+    find_entry,
+    load_entries,
+    term_data as axters_term_data,
+)
 from terminology_common import (
     CONSISTENCY_DIR_NAME,
     TERMINOLOGY_DIR_NAME,
@@ -94,6 +106,7 @@ class LemmaReport:
     uncovered_forms: list[str] = field(default_factory=list)
     requests: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    axters_entry: str = ""
 
 
 
@@ -235,6 +248,7 @@ def plan_lemma(
     allow_unknown_forms: bool,
     preferred: dict[str, str],
     lemmas: list[str],
+    axters_entries: list[dict] | None = None,
 ) -> tuple[list[list[str]], list[dict], LemmaReport]:
     """Build the plan rows and review items for one lemma."""
     report = LemmaReport(lemma=lemma)
@@ -248,6 +262,16 @@ def plan_lemma(
     for ref in refs:
         for form in finder.surfaces(ref.source, ref.entry):
             known.setdefault(form.lower(), form)
+
+    axters_entry: dict | None = None
+    if axters_entries:
+        axters_entry = find_entry(axters_entries, lemma, known)
+        if axters_entry is None:
+            report.notes.append("no matching Axters entry")
+        else:
+            report.axters_entry = str(axters_entry["lemma"])
+            if report.axters_entry.lower() != lemma.lower():
+                report.notes.append(f"Axters headword: {report.axters_entry}")
 
     for row in rows:
         for form in row.forms:
@@ -315,12 +339,17 @@ def plan_lemma(
                 action,
                 group.note,
             ])
-            terms.append({
+            term = {
                 "lemma": lemma,
                 "forms": group.forms,
                 "preferred": group.preferred,
                 "definitions": definitions,
-            })
+            }
+            if axters_entry:
+                extra = axters_term_data(axters_entry, lemma)
+                if extra:
+                    term.update(extra)
+            terms.append(term)
         if not terms:
             continue
         item: dict = {
@@ -404,6 +433,10 @@ def main() -> None:
                         help="treat unknown or uncovered forms as errors")
     parser.add_argument("--allow-unknown-forms", action="store_true",
                         help="do not warn about reviewed forms absent from this run")
+    parser.add_argument("--axters", "--axters-file", dest="axters", nargs="?",
+                        const=str(DEFAULT_AXTERS_FILE), default=None, metavar="FILE",
+                        help="include Axters expressions/examples from FILE "
+                             f"(default: {DEFAULT_AXTERS_FILE})")
     parser.add_argument("--dry-run", "--validate-only", dest="dry_run", action="store_true",
                         help="validate the reviewed CSV and report counts without writing requests")
     args = parser.parse_args()
@@ -421,6 +454,8 @@ def main() -> None:
     with (plan_dir / "terminology_plan_command.txt").open("a", encoding="utf-8") as handle:
         handle.write(cmd_line + "\n")
 
+    axters_entries: list[dict] | None = None
+    axters_path: Path | None = None
     try:
         review_path = resolve_review_csv(run_dir, args.review_csv)
         rows = load_review_rows(review_path)
@@ -439,6 +474,9 @@ def main() -> None:
         translations = load_translations(layer)
         preferred = {lemma: default_for_lemma(rows, lemma) for lemma in all_lemmas}
         finder = LatinFormFinder()
+        if args.axters:
+            axters_path = Path(args.axters).expanduser().resolve()
+            axters_entries = load_entries(axters_path)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)
@@ -462,6 +500,7 @@ def main() -> None:
                 allow_unknown_forms=args.allow_unknown_forms,
                 preferred=preferred,
                 lemmas=all_lemmas,
+                axters_entries=axters_entries,
             )
             reports.append(report)
             write_csv(
@@ -483,6 +522,7 @@ def main() -> None:
                 "missing": report.missing,
                 "unknown_forms": sorted(set(report.unknown_forms)),
                 "uncovered_forms": report.uncovered_forms,
+                "axters_entry": report.axters_entry,
                 "notes": report.notes,
             })
             if not args.dry_run:
@@ -510,6 +550,7 @@ def main() -> None:
         "run_dir": str(run_dir),
         "review_csv": str(review_path),
         "layer": str(layer),
+        "axters_file": str(axters_path) if axters_path else None,
         "dry_run": args.dry_run,
         "lemmas": [
             {
@@ -522,6 +563,7 @@ def main() -> None:
                 "missing": report.missing,
                 "unknown_forms": sorted(set(report.unknown_forms)),
                 "uncovered_forms": report.uncovered_forms,
+                "axters_entry": report.axters_entry,
                 "requests": report.requests,
                 "notes": report.notes,
             }

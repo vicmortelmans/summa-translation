@@ -57,6 +57,11 @@
   `prompts/terminology-review.txt`, applies the revisions per lemma into
   `run-<tag>/50-terminology/30_translation/`, writes changes/exceptions/summary
   reports, merges, and re-runs the inventory/analysis on the corrected layer.
+- Optional Axters context in the plan: `terminology_plan.py --axters [FILE]`
+  (workflow `--axters`/`--axters-file`) attaches the relevant Axters
+  expressions/examples to each term.  The default file is
+  `axters-vanzon/axters_5_lemmata.json`; the option is off by default and does
+  not change requests unless requested.
 - Stage 7 of `batch_workflow.sh` writes
   `glossary-consistency/lemma_form_inventory.csv` (every Latin form of every
   candidate lemma, with counts). The analysis CSV header is now
@@ -139,6 +144,20 @@
   (`gebeurt` is now recognised as a form of `gebeuren`); the remaining 30 are
   genuine cases where the model reported `bijkomstigheid` but the sentence uses
   the adverb `bijkomstig`.
+- A full `terminology_workflow.sh glossary` run against
+  `reviewed.csv_20261128` (beatitudo + philosophus) completed after tolerating a
+  mislabelled term result (`beatitudine` instead of `beatitudo`, sentence 11039,
+  recorded as `lemma_mismatch:beatitudine`). Existing beatitudo revisions were
+  reused, philosophus was reviewed in 24 sentences; verification reports
+  beatitudo 162 → 0 and philosophus 24 → 0 non-conforming, both no longer
+  candidates.
+- Axters enrichment: a plan for all five review lemmas into `/tmp` attached
+  all senses of each entry — beatitudo 24 expressions + 9 examples, operatio
+  24 + 10, philosophus 0 + 1, opus 19 + 0 and accido1 17 + 6; `accido1`
+  resolved to `accidens`.  Without `--axters` the terms kept exactly
+  `definitions, forms, lemma, preferred`, and
+  `terminology_workflow.sh ... --axters --dry-run` resolved all five entries.
+  `--axters-file` is accepted, and `py_compile` + `bash -n` pass.
 
 ## Not yet verified end-to-end
 

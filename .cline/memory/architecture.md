@@ -103,7 +103,10 @@ for every sentence whose translation changed: the Latin source with the lemma's
 forms in bold, the original translation, the new translation with the applied
 rendering in bold, and any verification flags. `--report-only` rebuilds the
 per-lemma change CSVs, summaries and report from the existing plan/revision
-files without applying the layer again.
+files without applying the layer again.  Term results are paired with request
+terms by unique lemma when possible and otherwise by position; a model that
+returns an inflected form instead of the lemma is recorded as
+`lemma_mismatch:<label>` instead of aborting the run.
 
 Lemmas are processed sequentially in review-file order: plan → one
 `batch_translate.py` call per part → apply. The next lemma is planned against
@@ -119,6 +122,13 @@ maps them to form-specific or default rows. Only non-conforming sentences
 translation, target terms (forms, preferred rendering, definitions) and
 locked terms. Output terms carry `applied`, `rendering` and `reason`;
 declined terms land in `exceptions.csv` and are legitimate.
+
+`--axters` (or `--axters-file FILE`) optionally enriches each term with the
+Axters expressions and examples of all senses of the resolved entry, tagged with
+their sense id; `terminology_axters.py` resolves the entry (exact headword or a
+run surface form, e.g. `accido1` → `accidens`) and adds `expressions`,
+`examples` and, when it differs, `axters_lemma`.  The workflow exposes the same
+as `--axters`/`--axters-file`; default is off.
 
 `terminology_common.py` holds the reviewed-CSV parser, run loaders, strict
 whole-word matching (`strict_variants`) and text helpers;

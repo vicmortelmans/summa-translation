@@ -21,3 +21,5 @@ Related project artifacts outside `.cline/`:
 - `schemas/terminology_review.schema.json` — structured output schema for
   terminology revisions.
 - `axters-mistral/` — Axters scholastic lexicon and its CLTK lemmatization.
+- `axters-vanzon/axters_5_lemmata.json` — cleaned Axters entries with senses,
+  expressions and examples, used by `terminology_plan.py --axters`.

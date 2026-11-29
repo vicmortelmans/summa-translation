@@ -26,6 +26,9 @@
 #   --review-csv FILE             reviewed CSV (default: .reviewed.csv, else the plain file)
 #   --lemma NAME                  only process this lemma (repeatable)
 #   --terminology-dir DIR         output root (default: run-<tag>/50-terminology)
+#   --axters                      include Axters expressions/examples
+#                                 (default: axters-vanzon/axters_5_lemmata.json)
+#   --axters-file FILE            include Axters expressions/examples from FILE
 #   --sentences-per-request N     sentences per request (default: 50)
 #   --openai-model MODEL          passed to batch_translate.py
 #   --reasoning-effort EFFORT     passed to batch_translate.py
@@ -36,8 +39,9 @@
 #   --reset                       remove run-<tag>/50-terminology first
 #
 # Existing revision files are reused unless --force is given.  Re-run with
-# --force after editing the reviewed CSV or after changing the base layer, so
-# stale model output cannot be applied.
+# --force after editing the reviewed CSV, after changing the base layer, or
+# after toggling --axters/the Axters file, so stale model output cannot be
+# applied.
 #
 set -euo pipefail
 
@@ -61,12 +65,15 @@ FORCE=0
 RESET=0
 LEMMAS=()
 TRANSLATE_ARGS=()
+AXTERS_ARGS=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --review-csv)            REVIEW_CSV="$2"; shift 2 ;;
         --terminology-dir)       TERMINOLOGY_DIR="$2"; shift 2 ;;
         --lemma)                 LEMMAS+=("$2"); shift 2 ;;
+        --axters)                AXTERS_ARGS=(--axters); shift ;;
+        --axters-file)           AXTERS_ARGS=(--axters "$2"); shift 2 ;;
         --sentences-per-request) SENTENCES_PER_REQUEST="$2"; shift 2 ;;
         --max-change-ratio)      MAX_CHANGE_RATIO="$2"; shift 2 ;;
         --openai-model|--reasoning-effort|--api-key)
@@ -121,7 +128,7 @@ done
     --review-csv "$REVIEW_CSV" \
     --terminology-dir "$TERM_DIR" \
     --sentences-per-request "$SENTENCES_PER_REQUEST" \
-    --dry-run "${LEMMA_ARGS[@]}"
+    --dry-run "${AXTERS_ARGS[@]}" "${LEMMA_ARGS[@]}"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
     exit 0
@@ -160,6 +167,7 @@ for lemma in "${LEMMA_LIST[@]}"; do
         --terminology-dir "$TERM_DIR" \
         --layer "$LAYER" \
         --sentences-per-request "$SENTENCES_PER_REQUEST" \
+            "${AXTERS_ARGS[@]}" \
             --lemma "$lemma"
 
     safe_lemma="${lemma//[^[:alnum:]_.-]/_}"

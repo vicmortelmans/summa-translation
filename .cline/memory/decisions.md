@@ -175,3 +175,29 @@ to re-running the translation or forcing every occurrence. Sequential
 per-lemma application lets later passes see earlier corrections and lock them;
 only three sentences in `run-glossary` contain two non-conforming candidates.
 
+## D8 — Optional Axters expressions/examples in terminology requests
+
+**Decision:** `terminology_plan.py --axters [FILE]` adds Axters'
+`uitdrukkingen` and `voorbeelden` to the request terms;
+`terminology_workflow.sh --axters` enables it with the default file
+`axters-vanzon/axters_5_lemmata.json`, and `--axters-file FILE` overrides the
+file.  It is off by default, so existing plans and revisions keep their current
+shape.
+
+An entry is resolved by exact headword first; otherwise its headword must equal
+one of the run's surface forms (this maps the reviewed candidate `accido1` to
+the Axters headword `accidens`).  All senses of the resolved entry are attached,
+each expression/example tagged with its `sense` id.  Keeping the other senses is
+deliberate: they show where Axters uses a different rendering (e.g. `per
+accidens` under `accidens.1`, or `handeling` beside `werking` under
+`operatio.1`) and thus support the reviewer's exception decisions.  A term may
+gain `expressions: [{la, nl, sense, headword?, note?}]`,
+`examples: [{la, nl, sense, source?, translation_source?, used?, note?}]` and,
+when the Axters headword differs, `axters_lemma`.  The plan summary records the
+file and the resolved headword per lemma.
+
+**Rationale:** expressions and examples show how Axters uses the lemma and
+which Dutch renderings occur in fixed phrases.  The review prompt treats this
+material as reference only and forbids copying Axters' wording or 1937 spelling
+into the translation.
+

@@ -121,6 +121,32 @@ def change_ratio(before: str, after: str) -> float:
     return 1.0 - matcher.ratio()
 
 
+def pair_term_results(terms: list[dict], results: list[dict]) -> list[tuple[dict, dict]]:
+    """Pair request terms with model results, tolerating a mislabelled lemma.
+
+    The model occasionally echoes an inflected Latin form (``beatitudine``)
+    instead of the lemma (``beatitudo``).  Labels are matched when they are
+    unique; otherwise the output order is authoritative.  The request term is
+    always used for the report, so a label drift cannot change the decision.
+    """
+    if len(terms) != len(results):
+        raise ValueError(
+            f"expected {len(terms)} term results, got {len(results)}"
+        )
+    if all(result.get("lemma") == term.get("lemma")
+           for term, result in zip(terms, results)):
+        return list(zip(terms, results))
+    labels = [term.get("lemma") for term in terms]
+    by_label: dict[str, list[dict]] = {}
+    for result in results:
+        by_label.setdefault(result.get("lemma"), []).append(result)
+    if len(set(labels)) == len(labels) and all(
+        len(by_label.get(label, [])) == 1 for label in labels
+    ):
+        return [(term, by_label[term.get("lemma")][0]) for term in terms]
+    return list(zip(terms, results))
+
+
 def verify_revision(
     item: dict,
     record: dict,
@@ -152,17 +178,18 @@ def verify_revision(
         flags.append("locked_term_missing:" + ",".join(missing_locked))
 
     rows: list[dict] = []
-    for term, result in zip(terms, results):
-        if result.get("lemma") != term.get("lemma"):
-            raise ValueError(
-                f"sentence {item['id']}: term order mismatch "
-                f"({term.get('lemma')} != {result.get('lemma')})"
-            )
+    try:
+        pairs = pair_term_results(terms, results)
+    except ValueError as exc:
+        raise ValueError(f"sentence {item['id']}: {exc}") from exc
+    for term, result in pairs:
         applied = bool(result.get("applied"))
         rendering = str(result.get("rendering", "")).strip()
         preferred = str(term.get("preferred", ""))
         reason = str(result.get("reason", "")).strip()
         term_flags = list(flags)
+        if result.get("lemma") != term.get("lemma"):
+            term_flags.append(f"lemma_mismatch:{result.get('lemma', '')}")
         if applied:
             if not rendering:
                 rendering = preferred

@@ -19,7 +19,8 @@
 #   batch_workflow.sh <tsv-file> <start-id> <end-id> <tag> [options]
 #
 # Options (optional, defaults as in the Python scripts):
-#   --batch-size N
+#   --batch-size N                  maximum rows per batch, keeping whole
+#                                   quaestiones (default: 500)
 #   --reference-number N
 #   --openai-model MODEL
 #   --reasoning-effort EFFORT

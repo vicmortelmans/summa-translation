@@ -32,7 +32,8 @@
 #   --axters-max-expressions N    expressions per sense (default: 3)
 #   --axters-max-examples N       examples per sense (default: 1)
 #   --axters-full                 include all Axters expressions/examples
-#   --sentences-per-request N     sentences per request (default: 50)
+#   --sentences-per-request N     maximum sentences per request, keeping whole
+#                                 quaestiones (default: 50)
 #   --openai-model MODEL          passed to batch_translate.py
 #   --reasoning-effort EFFORT     passed to batch_translate.py
 #   --api-key KEY                 passed to batch_translate.py

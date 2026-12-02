@@ -25,6 +25,7 @@ from glossary_application_inventory import (
     glossary_definitions,
 )
 
+INPUT_DIR_NAME = "10_input"
 GLOSSARY_DIR_NAME = "25_glossary"
 TRANSLATION_DIR_NAME = "30_translation"
 CONSISTENCY_DIR_NAME = "glossary-consistency"
@@ -170,6 +171,27 @@ def load_glossary_rows(run_dir: Path, glossary_dir: Path | None = None) -> list[
         raise ValueError(f"no glossary rows found in {directory}")
     rows.sort(key=lambda item: int(item[1]["id"]))
     return rows
+
+
+def load_references(run_dir: Path, input_dir: Path | None = None) -> dict[str, str]:
+    """Load ``id -> Summa reference`` from the run's input directory.
+
+    Glossary rows do not retain the input ``reference`` field, so the
+    terminology planner reads it from ``10_input`` to keep requests aligned to
+    quaestiones.  Missing input files are tolerated; callers then fall back to
+    the ``unknown`` quaestio key.
+    """
+    directory = input_dir or (run_dir / INPUT_DIR_NAME)
+    references: dict[str, str] = {}
+    for path in sorted(directory.glob("*.json")):
+        with path.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        records = payload.get("translations") if isinstance(payload, dict) else payload
+        if not isinstance(records, list):
+            raise ValueError(f"{path}: no input row list")
+        for row in records:
+            references[str(row["id"])] = str(row.get("reference", ""))
+    return references
 
 
 def load_translation_files(directory: Path) -> list[tuple[Path, dict[str, str]]]:

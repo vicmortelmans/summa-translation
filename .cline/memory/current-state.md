@@ -2,6 +2,13 @@
 
 ## Implemented
 
+- `to_be_translated.py` exports the untranslated Latin sentences from
+  `xml_latin_nl.xml` to `to_be_translated.tsv` (`latin`, `reference`, `icx`)
+  using a Punkt tokenizer trained on `align/latin_plain.txt`.  Chapter numbers
+  (`XII`/`XIII`/`XV`) are not treated as sentence starters and two-part
+  abbreviated titles (`Generat. Animal.`, `Angel. Hier.`, `Civit. Dei`, …) are
+  kept together; the 2026-11-30 run produced 63,671 rows with no sentence
+  starting with a bare Roman numeral.
 - Six-stage batch workflow (`batch_workflow.sh`):
   input → references → glossary → translation → merge → inventory +
   consistency analysis. The final stage writes
@@ -71,6 +78,11 @@
   alternative is not enough.  `terminology_apply.py` flags missing, unknown or
   generic exception reasons as unverified and reports `invalid_exceptions`;
   `changes.csv`/`exceptions.csv` include the exception category.
+- Quaestio-aligned batching in both workflows via `quaestio_batching.py`:
+  `batch_input.py --batch-size` packs whole consecutive quaestiones and splits
+  one only when it exceeds the maximum; `terminology_plan.py
+  --sentences-per-request` does the same for request parts, using `reference`
+  from `10_input` and adding a `quaestio` field to each item.
 - Stage 7 of `batch_workflow.sh` writes
   `glossary-consistency/lemma_form_inventory.csv` (every Latin form of every
   candidate lemma, with counts). The analysis CSV header is now
@@ -179,6 +191,17 @@
   `--axters-max-expressions`, `--axters-max-examples` and `--axters-full` are
   accepted; `py_compile`, schema strict-compatibility and `bash -n` pass.
 
+- Quaestio batching: synthetic TSV batches with `--batch-size 4` kept q. 1
+  (3), q. 2 (4) and q. 3 (3) separate; a 6-row q. 1 split into 4 + 2 only
+  because it exceeded the maximum.  Real TSV IDs 1–20 with max 10 produced
+  batches of 4, 10 and 6 with whole q. 5/6/10, q. 13 and q. 14/17/32.
+  A beatitudo plan at 50-sentence requests produced q. 3 in two parts (91
+  selected sentences > 50) and q. 4 in two parts (60 > 50), with no other q
+  split across parts.
+- `py_compile` passes for `quaestio_batching.py`, `batch_input.py`,
+  `terminology_common.py` and `terminology_plan.py`; `bash -n` passes for both
+  workflow scripts.
+
 ## Not yet verified end-to-end
 
 - A full workflow run (stages 1–5) has not been executed in this session:
@@ -208,3 +231,14 @@
   comma-separated `translation` string. `glossary_application_inventory.py`
   and `analysis-20261115-terminology` accept both shapes; any other consumer
   of `25_glossary` JSON must read `definitions` (list) for new runs.
+
+## Axters reference for the reviewed lemmata (2026-12-02)
+
+- `run-complete` finished: 63,671 sentences translated and merged (166 batches;
+  0 duplicate/missing ids, 0 empty translations); 50 consistency candidates.
+  Reviewed `inter-batch-lemmata-disambiguation.reviewed.csv`.
+- `axters-vanzon/axters_5_lemmata.json` extended from 6 to 17 entries with the
+  reviewed lemmata (ira, satisfactio, luxuria, irascibilis, pietas, humilitas,
+  salus, localis, rectitudo, patientia, incorruptibilis), scraped from
+  ensie.nl/scholastiek-lexicon (see solutions S13). All reviewed rows resolve
+  via `terminology_axters.find_entry` (`local`→`localis`, `pietas1`→`pietas`).

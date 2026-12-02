@@ -20,7 +20,9 @@ default and uses ``axters-vanzon/axters_5_lemmata.json`` unless a file is given.
 
 Requests are written to ``<run>/50-terminology/10_plan/requests/<lemma>/`` and
 the planned decisions to ``<run>/50-terminology/10_plan/plan/<lemma>.csv``.
-The script performs no API calls.
+Request parts are packed by quaestio (``Ia-IIae q. N`` from ``10_input``): a
+quaestio is kept in one part unless it alone exceeds
+``--sentences-per-request``.  The script performs no API calls.
 
 Usage::
 
@@ -39,6 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from glossary_application_inventory import glossary_definitions
+from quaestio_batching import pack_quaestio_batches, quaestio_key
 from terminology_axters import (
     DEFAULT_AXTERS_FILE,
     find_entry,
@@ -52,6 +55,7 @@ from terminology_common import (
     ReviewRow,
     default_for_lemma,
     load_glossary_rows,
+    load_references,
     load_review_rows,
     load_translations,
     other_definitions_present,
@@ -80,6 +84,7 @@ class EntryRef:
     sentence_id: str
     batch: int
     source: str
+    reference: str
     entry: dict
 
 
@@ -116,10 +121,14 @@ class LemmaReport:
 # ============================================================================
 
 
-def build_entry_index(glossary_rows) -> dict[str, list[EntryRef]]:
-    """Index glossary entries by lemma."""
+def build_entry_index(
+    glossary_rows,
+    references: dict[str, str] | None = None,
+) -> dict[str, list[EntryRef]]:
+    """Index glossary entries by lemma, carrying the input reference."""
     index: dict[str, list[EntryRef]] = {}
     seen: dict[tuple[str, str], int] = {}
+    references = references or {}
     for batch, row in glossary_rows:
         sentence_id = str(row["id"])
         for entry in row.get("glossary", []):
@@ -132,6 +141,7 @@ def build_entry_index(glossary_rows) -> dict[str, list[EntryRef]]:
                 sentence_id=sentence_id,
                 batch=batch,
                 source=str(row.get("source", "")),
+                reference=references.get(sentence_id, ""),
                 entry=entry,
             ))
     ambiguous = sorted(key for key, count in seen.items() if count > 1)
@@ -364,6 +374,7 @@ def plan_lemma(
             "id": ref.sentence_id,
             "source": ref.source,
             "translation": translation,
+            "quaestio": quaestio_key(ref.reference),
             "terms": terms,
         }
         locked = locked_terms(
@@ -387,14 +398,19 @@ def plan_lemma(
 
 
 def write_requests(request_dir: Path, items: list[dict], chunk_size: int) -> list[Path]:
-    """Write chunked request files and remove stale parts."""
+    """Write quaestio-aligned request files and remove stale parts."""
     request_dir.mkdir(parents=True, exist_ok=True)
     for old in request_dir.glob("part*.json"):
         old.unlink()
+    batches = pack_quaestio_batches(
+        items,
+        chunk_size,
+        lambda item: str(item.get("quaestio") or "unknown"),
+    )
     paths: list[Path] = []
-    for index in range(0, len(items), chunk_size):
-        path = request_dir / f"part{index // chunk_size + 1:02d}.json"
-        write_json(path, items[index:index + chunk_size])
+    for index, batch in enumerate(batches, start=1):
+        path = request_dir / f"part{index:02d}.json"
+        write_json(path, batch)
         paths.append(path)
     return paths
 
@@ -434,7 +450,8 @@ def main() -> None:
                         help=f"output root (default: <run>/{TERMINOLOGY_DIR_NAME})")
     parser.add_argument("--glossary-dir", help="glossary directory (default: <run>/25_glossary)")
     parser.add_argument("--sentences-per-request", type=int, default=50,
-                        help="sentences per review request (default: 50)")
+                        help="maximum sentences per review request, keeping whole "
+                             "quaestiones (default: 50)")
     parser.add_argument("--all", action="store_true",
                         help="also review sentences that already conform")
     parser.add_argument("--strict", action="store_true",
@@ -491,7 +508,8 @@ def main() -> None:
 
         glossary_dir = Path(args.glossary_dir) if args.glossary_dir else None
         glossary_rows = load_glossary_rows(run_dir, glossary_dir)
-        index = build_entry_index(glossary_rows)
+        references = load_references(run_dir)
+        index = build_entry_index(glossary_rows, references)
         layer = resolve_layer(run_dir, term_dir, args.layer)
         translations = load_translations(layer)
         preferred = {lemma: default_for_lemma(rows, lemma) for lemma in all_lemmas}

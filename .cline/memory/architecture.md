@@ -43,8 +43,11 @@ and `batch_merge.py`).
 ### Stage details
 
 1. `batch_input.py` — reads TSV rows in `--start-id`/`--end-id` (inclusive,
-   1-based data rows) and writes batches of `--batch-size` (default 500) rows
-   with fields `id`, `source`, `reference`, `sequence`.
+   1-based data rows) and writes batches of at most `--batch-size` (default 500)
+   rows with fields `id`, `source`, `reference`, `sequence`.  Batches pack whole
+   consecutive quaestiones (the `Ia-IIae q. N` prefix of `reference`); a
+   quaestio is split only when it alone exceeds the maximum.  See
+   `quaestio_batching.py`.
 2. `batch_reference_sentences.py` — calls `vector.search.find_similar()` for
    each sentence and writes `id`, `source`, `references` (each
    `{source, translation}`; `--reference-number`, default 5).
@@ -146,6 +149,12 @@ flags them as unverified, and reports `invalid_exceptions`; it allows an
 `applied=false` exception to change the sentence when the declared alternative
 rendering is present.  The changes/exceptions CSVs carry the exception category.
 
+Request parts are packed by quaestio, using the `reference` loaded from
+`10_input` (the glossary output does not retain it); each item carries a
+`quaestio` field.  A quaestio stays in one part unless it exceeds
+`--sentences-per-request`; `quaestio_batching.py` holds the shared key/packing
+logic.
+
 `terminology_common.py` holds the reviewed-CSV parser, run loaders, strict
 whole-word matching (`strict_variants`) and text helpers;
 `terminology_forms.py` wraps the CLTK lemmatizer and anchors form lookup on the
@@ -181,6 +190,8 @@ Translation output (`schemas/translate.schema.json`):
   after the human review (`terminology_common`, `terminology_forms`,
   `terminology_form_inventory`, `terminology_plan`, `terminology_apply`,
   `terminology_verify`).
+- `quaestio_batching.py` — shared quaestio key and whole-quaestio batch packing
+  for `batch_input.py` and `terminology_plan.py`.
 - `glossary_application_inventory.py` — glossary-vs-translation inventory for
   a finished run (stage 6 of the workflow).
 - `analysis-glossary-consistency/` — scripts and reports for the glossary

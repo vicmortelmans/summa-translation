@@ -181,6 +181,35 @@ usable, so a failed apply can be resumed without new API calls.
 The workflow reuses existing revision files unless `--force` is passed; after
 editing the reviewed CSV, pass `--force` so stale model output is not applied.
 
+## S12 — Punkt splits Latin sentences after book abbreviations
+
+**Symptom:** `to_be_translated.tsv` contained 278 rows starting with a bare
+chapter number (`XII, ...`, `XIII.`, `XV, ...`), split off from the preceding
+citation (`... secundum illud Exod.` + `XV, iste Deus meus ...`).  A few
+two-part work titles were split the same way (`Generat.` + `Animal.,`,
+`Angel.` + `Hier.`, `Civit.` + `Dei,`).
+
+**Cause:** the Punkt trainer learned `xii`, `xiii` and `xv` from
+`align/latin_plain.txt` as frequent sentence starters.  On the second pass the
+frequent-sentence-starter heuristic therefore forced a break after a preceding
+abbreviation.  Missing abbreviations (e.g. `caelest`, `generat`, `civit`) caused
+the other splits, and `Animal.` can also be forced apart by the orthographic
+heuristic.
+
+**Solution (in `to_be_translated.py`):**
+
+- drop Roman numerals from `params.sent_starters` after training;
+- extend `LATIN_ABBREVIATIONS` with the missing scripture/book/work-title
+  abbreviations;
+- `continues_previous()` joins a fragment starting with a lowercase word, a
+  Roman numeral after a book abbreviation, or the second part of a known
+  two-part title (`TITLE_CONTINUATIONS`).  A lowercase token such as `cor.` is
+  treated as an ordinary sentence-final word, not as an abbreviation.
+
+Result on the 2026-11-30 corpus: 63,976 → 63,671 rows, no row starting with a
+bare Roman numeral, and the titles above are whole.  Verify with a small script
+that counts `^[A-Z][A-Z]+` rows in the generated TSV.
+
 ## S11 — Full Axters context caused a “geluk” block in beatitudo
 
 **Symptom:** adding the full Axters entry (24 expressions + 9 examples per
@@ -207,4 +236,33 @@ unverified, 28 non-conforming).  That is the intended evidence-sensitive
 trade-off, but it needs review: Axters expressions such as “beatitudo hominis”
 can justify a different rendering in some sentences and not others.  Full
 Axters remains available with `--axters-full`.
+
+## S13 — Adding a lemma to `axters_5_lemmata.json` from ensie.nl
+
+The Axters extract `axters-vanzon/axters_5_lemmata.json` is the source for
+`terminology_plan.py --axters`. To extend it with newly flagged candidate
+lemmata (from `inter-batch-lemmata-disambiguation.reviewed.csv`):
+
+- The full text lives at `https://www.ensie.nl/scholastiek-lexicon/<lemma>`
+  (e.g. `/ira`, `/localis`). The index page is public, but individual entries
+  are paywalled to non-members — log in first. Content is server-rendered in
+  `[itemprop="articleBody"]`; the format is a `<p class="definition">` line
+  (headword renderings + citations, `<b>Latin,</b> Dutch.` expressions) and
+  optional `<p class="meaning">` sense/example paragraphs (italic Latin +
+  `s. THOMAS …` source + Dutch translation). `fetch('/scholastiek-lexicon/<lemma>',
+  {credentials:'include'})` inside the logged-in browser reads entries without
+  navigating.
+- Append entries with `lemma`, `kopregel_nl`, `senses[]`
+  (`sense_id`, `omschrijving`, `weergaven_axters`, `uitdrukkingen[]`,
+  `voorbeelden[]`). The helper `add_axters_entries.py` (repo root) does this
+  idempotently and is safe to re-run.
+- Run-lemma → Axters-headword resolution is via `terminology_axters.find_entry`:
+  exact headword, else a run surface form. So `local` resolves through the
+  form `localis`, and `pietas1` resolves through the form `pietas`; the entry
+  key must be the real Latin headword, not the run's CLTK lemma/number.
+- Validate with `load_entries(...)` + `find_entry(...)` for each reviewed row;
+  fix OCR artefacts (`fïlialis`→`filialis`, `Rccht`→`Recht`) and note them in
+  `observaties_claude`. The 2026-12-02 addition brought the file to 17 entries
+  (ira, satisfactio, luxuria, irascibilis, pietas, humilitas, salus, localis,
+  rectitudo, patientia, incorruptibilis).
 

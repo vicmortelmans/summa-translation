@@ -12,6 +12,7 @@ Each item contains:
 - source: the Latin sentence.
 - translation: the current Dutch translation, which uses a different rendering
   of at least one of the terms.
+- quaestio (optional): the Summa question reference for context only.
 - terms: one or more target terms. Each has a lemma, the forms in which the
   lemma occurs in this sentence, the preferred Dutch rendering and the ordered
   glossary definitions of the lemma.

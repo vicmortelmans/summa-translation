@@ -239,3 +239,30 @@ that evidence dominate the preferred term.  Compaction plus a default-policy
 prompt (with a specific Axters-match exception) keeps the useful context while
 making non-compliance visible.
 
+## D9 — Quaestio-aligned batches
+
+**Decision:** both batching points keep whole quaestiones together within their
+maximum size:
+
+- `batch_input.py --batch-size N` (default 500) packs whole consecutive
+  quaestiones into input batches; a quaestio is split only when it alone exceeds
+  `N`.
+- `terminology_plan.py --sentences-per-request N` (default 50) packs selected
+  sentences into request parts the same way.  The plan reads the `reference`
+  field from `10_input` because `25_glossary` does not retain it, and adds a
+  `quaestio` field to each request item.
+
+The q key is the prefix through `q. <number>`: `Ia-IIae q. 3 a. 4 co.` →
+`Ia-IIae q. 3`; `IIa-IIae, q. 154 a. 2` → `IIa-IIae, q. 154`.  Rows are never
+reordered; only consecutive rows with the same key are grouped.  Missing
+references fall back to `unknown`.  `quaestio_batching.py` contains the shared
+key and packing logic.
+
+**Rationale:** a quaestio is a natural discourse unit, and previous runs showed
+terminology changing at batch/request boundaries inside a quaestio.  Packing
+whole quaestiones reduces arbitrary mid-quaestio switches while preserving the
+configured maximum prompt/batch size.  A quaestio larger than the maximum still
+has to be split; the default 50-sentence terminology request splits `q. 3`
+(91 selected sentences) and `q. 4` (60) only for that reason.  Existing run
+artifacts are not rewritten.
+

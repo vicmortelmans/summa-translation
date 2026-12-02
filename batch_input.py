@@ -8,6 +8,8 @@ from pathlib import Path
 
 import logging
 
+from quaestio_batching import pack_quaestio_batches, quaestio_key
+
 # ============================================================================
 # Logging
 # ============================================================================
@@ -71,9 +73,13 @@ def main() -> None:
     parser.add_argument("filepath", type=str, help="Path to input TSV file")
     parser.add_argument("--start-id", type=int, required=True, help="Start id (inclusive)")
     parser.add_argument("--end-id", type=int, required=True, help="End id (inclusive)")
-    parser.add_argument("--batch-size", type=int, default=MAX_ROWS, help=f"Batch size (default: {MAX_ROWS})")
+    parser.add_argument("--batch-size", type=int, default=MAX_ROWS,
+                        help=f"maximum rows per batch, keeping whole quaestiones "
+                             f"(default: {MAX_ROWS})")
     parser.add_argument("--tag", type=str, help=f"tag to append to output files (default: none)")
     args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("--batch-size must be at least 1")
     try:
         rows = read_rows_range(Path(args.filepath), args.start_id, args.end_id)
     except Exception as exc:
@@ -92,9 +98,13 @@ def main() -> None:
     cmd_line = ' '.join([shlex.quote(arg) for arg in sys.argv])
     (run_dir / "batch_input_command.txt").write_text(cmd_line, encoding="utf-8")
 
-    # Split into batches of `batch_size` and process sequentially.
-    total = len(rows)
-    batches = [rows[i : i + args.batch_size] for i in range(0, total, args.batch_size)]
+    # Pack whole quaestiones into batches of at most `batch_size`; a quaestio
+    # is split only when it alone exceeds the maximum.
+    batches = pack_quaestio_batches(
+        rows,
+        args.batch_size,
+        lambda row: quaestio_key(row.get("reference", "")),
+    )
 
     for batch_index, batch_rows in enumerate(batches, start=1):
         stem = f"batch{batch_index}"
@@ -104,7 +114,15 @@ def main() -> None:
         json_path = run_dir / f"{stem}.json"
         json_path.write_text(json.dumps(batch_rows, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        print(f"Batch {batch_index}/{len(batches)}: written {len(batch_rows)} sentences")
+        quaestiones = []
+        for row in batch_rows:
+            key = quaestio_key(row.get("reference", ""))
+            if key not in quaestiones:
+                quaestiones.append(key)
+        print(
+            f"Batch {batch_index}/{len(batches)}: written {len(batch_rows)} "
+            f"sentences, quaestio(s): {', '.join(quaestiones)}"
+        )
         print(f"JSON input written to: {json_path}")
 
 

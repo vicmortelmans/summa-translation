@@ -104,6 +104,12 @@
   records with an embedded `reference` and `dutch`. On `run-complete` it wrote
   16,012 paragraphs (7,406 distinct ids) from 63,671 sentences with 0 unresolved
   references.
+- `README.md` documents the project, the seven-stage pipeline, the terminology
+  workflow, setup, conventions and the contents of the archived final run. The
+  `run-complete/` directory is git-ignored (`run*/`); the tracked
+  `run-complete.zip` (76 MiB, 1,480 entries) is the durable copy of the final
+  run, including `50-terminology/40-merge/translations.json` as the final
+  harmonised layer.
 
 
 ## Verified in this session

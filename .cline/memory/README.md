@@ -12,6 +12,7 @@ translation pipeline for Thomas Aquinas' *Summa Theologiae*.
 
 Related project artifacts outside `.cline/`:
 
+- `README.md` — project overview, pipeline, setup and archived-run structure.
 - `batch_workflow.sh` — end-to-end pipeline entry point.
 - `terminology_workflow.sh` — applies the human-reviewed terminology decisions
   after the batch pipeline (`run-<tag>/50-terminology/`).

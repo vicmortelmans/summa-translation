@@ -1,0 +1,1385 @@
+{
+  "_meta": {
+    "titel": "Axters, Scholastiek Lexicon Latijn-Nederlandsch (1937): ingangen voor de lemmata uit het glossarium-rapport van Vic",
+    "doel": "Invoer voor de proef A/B/C: B = deze ingang met betekenissen, vaste uitdrukkingen en voorbeelden; A = alleen 'kopregel_nl'; C = per betekenis een door ons gekozen weergave.",
+    "bron": "OCR-tekst van archive.org (axters-scholastiek-lexicon-1937, djvu.txt), handmatig opgeschoond door Claude op 2026-11-18",
+    "status": "Opgeschoonde OCR. Latijn en Nederlands zijn gecorrigeerd waar de OCR duidelijk beschadigd was; waar ik iets uit het Latijn heb aangevuld of een bronverwijzing onzeker is, staat 'controle' bij het voorbeeld. Een Latijnkenner moet elke ingang nalezen voordat hij als bron voor een besluit dient.",
+    "geen_termbesluit": "Dit bestand bevat wat Axters schrijft, geen keuzes van ons. De volgorde in een kopregel is geen rangorde.",
+    "rechten": "Alleen voor intern gebruik als referentie. Axters' tekst en de Nederlandse voorbeeldzinnen (vertalingen van o.a. De Cock) zijn beschermd werk en worden niet gepubliceerd of letterlijk in de vertaling overgenomen.",
+    "spelling": "Spelling van 1937 behouden (menschelijk, zelfstandigheid, enz.)",
+    "aanvulling_ensie_20261202": "Toegevoegd na run-complete: lemmata uit inter-batch-lemmata-disambiguation.reviewed.csv, geschraapt van ensie.nl/scholastiek-lexicon op 2026-12-02. Latijn en Nederlands volgen de OCR van Axters (1937)."
+  },
+  "entries": [
+    {
+      "lemma": "beatitudo",
+      "kopregel_nl": [
+        "geluk",
+        "zaligheid",
+        "gelukzaligheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "beatitudo.1",
+          "omschrijving": "geluk als laatste doel en volmaakte toestand van de mens (en, in samenstellingen, van engelen en God)",
+          "weergaven_axters": [
+            "geluk",
+            "zaligheid",
+            "gelukzaligheid"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "beatitudo accidentalis",
+              "nl": [
+                "bijkomstige zaligheid"
+              ]
+            },
+            {
+              "la": "beatitudo activa",
+              "nl": [
+                "bedrijvend geluk"
+              ]
+            },
+            {
+              "la": "beatitudo aeterna",
+              "nl": [
+                "eeuwig geluk"
+              ]
+            },
+            {
+              "la": "beatitudo angeli",
+              "nl": [
+                "gelukzaligheid der engelen"
+              ]
+            },
+            {
+              "la": "beatitudo apparens",
+              "nl": [
+                "schijngeluk"
+              ]
+            },
+            {
+              "la": "beatitudo caelestis",
+              "nl": [
+                "hemelsch geluk",
+                "hemelsche zaligheid"
+              ]
+            },
+            {
+              "la": "beatitudo completa",
+              "nl": [
+                "volkomen geluk"
+              ]
+            },
+            {
+              "la": "beatitudo contemplativa",
+              "nl": [
+                "beschouwend geluk"
+              ]
+            },
+            {
+              "la": "beatitudo Dei",
+              "nl": [
+                "Goddelijke gelukzaligheid"
+              ]
+            },
+            {
+              "la": "beatitudo essentialis",
+              "nl": [
+                "wezenlijk geluk",
+                "wezenlijke gelukzaligheid"
+              ]
+            },
+            {
+              "la": "beatitudo finalis",
+              "nl": [
+                "eindgeluk"
+              ]
+            },
+            {
+              "la": "beatitudo formalis",
+              "nl": [
+                "gelukzaligheid als zoodanig"
+              ]
+            },
+            {
+              "la": "beatitudo hominis",
+              "nl": [
+                "gelukzaligheid der menschen"
+              ]
+            },
+            {
+              "la": "beatitudo imperfecta",
+              "nl": [
+                "onvolmaakt geluk"
+              ]
+            },
+            {
+              "la": "beatitudo in communi",
+              "nl": [
+                "onbepaalde gelukzaligheid"
+              ]
+            },
+            {
+              "la": "beatitudo naturalis",
+              "nl": [
+                "natuurlijk geluk"
+              ]
+            },
+            {
+              "la": "beatitudo patriae",
+              "nl": [
+                "hemelsch geluk"
+              ]
+            },
+            {
+              "la": "beatitudo perfecta",
+              "nl": [
+                "volmaakt geluk"
+              ]
+            },
+            {
+              "la": "beatitudo praesentis vitae",
+              "nl": [
+                "geluk van het tegenwoordige leven"
+              ]
+            },
+            {
+              "la": "beatitudo supernaturalis",
+              "nl": [
+                "bovennatuurlijk geluk"
+              ]
+            },
+            {
+              "la": "beatitudo terrena",
+              "nl": [
+                "aardsch geluk"
+              ]
+            },
+            {
+              "la": "beatitudo ultima",
+              "nl": [
+                "eindgeluk"
+              ]
+            },
+            {
+              "la": "beatitudo viae",
+              "nl": [
+                "aardsch geluk"
+              ]
+            },
+            {
+              "la": "beatitudo voluptuosa",
+              "nl": [
+                "genotsgeluk"
+              ]
+            }
+          ],
+          "voorbeelden": [
+            {
+              "la": "Liquet ... esse beatitudinem statum bonorum omnium congregatione perfectum.",
+              "nl": "De gelukzaligheid blijkt een dank zij het samenvloeien van alle goederen volmaakte staat te zijn.",
+              "bron_la": "Boethius, De consolatione philosophiae III, prosa 2",
+              "gebruikt_woord": "gelukzaligheid"
+            },
+            {
+              "la": "Beatitudo ... est bonum perfectum, quod totaliter quietat appetitum; alioquin non esset ultimus finis, si adhuc restaret aliquid appetendum.",
+              "nl": "Het geluk is het volmaakt goed, dat het streefvermogen geheel bevredigt; anders, indien er nog iets na te streven bleef, zou het laatste doel niet wezen.",
+              "bron_la": "Thomas, ST I-II, q. 2, a. 8, c.",
+              "bron_nl": "De Cock, Over het geluk, 213",
+              "gebruikt_woord": "geluk"
+            },
+            {
+              "la": "Beatitudo est consecutio finis ultimi.",
+              "nl": "Het geluk is het bereiken van het laatste doel.",
+              "bron_la": "Thomas, ST I-II, q. 3, a. 4, c.",
+              "bron_nl": "De Cock, Over het geluk, 294",
+              "gebruikt_woord": "geluk"
+            },
+            {
+              "la": "Essentia beatitudinis in actu intellectus consistit.",
+              "nl": "Het wezen van het geluk bestaat in een verstandsdaad.",
+              "bron_la": "Thomas, ST I-II, q. 3, a. 4, c.",
+              "bron_nl": "De Cock, Over het geluk, 294",
+              "gebruikt_woord": "geluk"
+            },
+            {
+              "la": "Ad beatitudinem ... duo requiruntur: unum, quod est essentia beatitudinis; aliud, quod est quasi per se accidens eius, scilicet delectatio ei adiuncta.",
+              "nl": "Het geluk vordert twee dingen: een dat het wezen is van het geluk; een ander, dat er als van zelf bijkomt, t.w. het er aan verbonden genot.",
+              "bron_la": "Thomas, ST I-II, q. 3, a. 4, c.",
+              "bron_nl": "De Cock, Over het geluk, 293-294",
+              "gebruikt_woord": "geluk",
+              "controle": "OCR had 'adimet a' voor 'adiuncta'; hersteld uit het Latijn"
+            },
+            {
+              "la": "Impossibile est beatitudinem hominis esse in aliquo bono creato.",
+              "nl": "Het geluk van den mensch kan niet in een geschapen goed bestaan.",
+              "bron_la": "Thomas, ST I-II, q. 2, a. 8, c.",
+              "gebruikt_woord": "geluk",
+              "controle": "OCR-Nederlands onvolledig ('kan ingeengeschapen goed bestaan'); 'niet in een' hersteld uit het Latijn"
+            },
+            {
+              "la": "Voluntas nostra ex necessitate vult beatitudinem.",
+              "nl": "Onze wil wil noodzakelijk het geluk.",
+              "bron_la": "Thomas, ST I, q. 19, a. 3, c.",
+              "gebruikt_woord": "geluk"
+            },
+            {
+              "la": "Ad beatitudinem imperfectam, qualis in hac vita potest haberi, requiruntur exteriora bona non quasi de essentia beatitudinis existentia, sed quasi instrumentaliter deservientia beatitudini, quae consistit in operatione virtutis.",
+              "nl": "Tot het onvolmaakt geluk in dit leven zijn er uitwendige goederen noodig; niet als tot het wezen van het geluk behoorend, maar als dienende werktuigen tot het geluk, hetwelk ... bestaat in de werking der deugd.",
+              "bron_la": "Thomas, ST I-II, q. 4, a. 7, c.",
+              "bron_nl": "De Cock, Over het geluk, 353",
+              "gebruikt_woord": "geluk"
+            }
+          ]
+        },
+        {
+          "sense_id": "beatitudo.2",
+          "omschrijving": "zaligheid in de zin van zaligspreking (meestal meervoud: beatitudines)",
+          "weergaven_axters": [
+            "zaligheid",
+            "zaligprijzing"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": [
+            {
+              "la": "Beatitudines dicuntur solum perfecta opera, quae etiam ratione suae perfectionis magis attribuuntur donis, quam virtutibus.",
+              "nl": "Alleen volmaakte daden, die om haar volmaaktheid eerder op de gaven dan wel op de deugden teruggaan, worden Zaligheden genoemd.",
+              "bron_la": "Thomas, ST I-II, q. 70, a. 2, c.",
+              "gebruikt_woord": "zaligheden"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "De voorbeeldzinnen uit Thomas komen vrijwel allemaal uit de vertaling van De Cock en gebruiken 'geluk'. Het voorbeeld uit Boethius gebruikt 'gelukzaligheid'. Axters weerspiegelt dus gebruik door verschillende vertalers; hij beslist niet tussen de weergaven.",
+        "'gelukzaligheid' staat in de uitdrukkingen bij engelen, God, 'formalis' en 'in communi'."
+      ]
+    },
+    {
+      "lemma": "beatus",
+      "kopregel_nl": [
+        "gelukzalig",
+        "zalig"
+      ],
+      "senses": [
+        {
+          "sense_id": "beatus.1",
+          "omschrijving": "gelukzalig, zalig (bijvoeglijk)",
+          "weergaven_axters": [
+            "gelukzalig",
+            "zalig"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "beatus participative",
+              "nl": [
+                "door deelhebbing gelukzalig"
+              ]
+            },
+            {
+              "la": "beatus per suam essentiam",
+              "nl": [
+                "van wezen uit gelukzalig"
+              ]
+            },
+            {
+              "la": "beatus secundum quid",
+              "nl": [
+                "gelukzalig in een bepaald opzicht"
+              ]
+            },
+            {
+              "la": "beatus simpliciter",
+              "nl": [
+                "onvoorwaardelijk gelukzalig"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ]
+    },
+    {
+      "lemma": "operatio",
+      "kopregel_nl": [
+        "handeling",
+        "verrichting",
+        "werkdadigheid",
+        "werking"
+      ],
+      "senses": [
+        {
+          "sense_id": "operatio.1",
+          "omschrijving": "handeling, verrichting, werking (algemeen)",
+          "weergaven_axters": [
+            "handeling",
+            "verrichting",
+            "werkdadigheid",
+            "werking"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "operatio actualis",
+              "nl": [
+                "daadwerkelijke handeling"
+              ]
+            },
+            {
+              "la": "operatio ad extra",
+              "nl": [
+                "werking naar buiten",
+                "buitenwaartsche werking",
+                "buitengoddelijke werking"
+              ]
+            },
+            {
+              "la": "operationes ad intra",
+              "nl": [
+                "werkingen naar binnen",
+                "binnengoddelijke werking"
+              ]
+            },
+            {
+              "la": "operatio animae",
+              "nl": [
+                "zielsverrichting"
+              ]
+            },
+            {
+              "la": "operatio hominis",
+              "nl": [
+                "menschelijke verrichting"
+              ]
+            },
+            {
+              "la": "operatio humana",
+              "nl": [
+                "menschelijke handeling"
+              ]
+            },
+            {
+              "la": "operatio immanens",
+              "nl": [
+                "inblijvende werking"
+              ]
+            },
+            {
+              "la": "operatio intellectus",
+              "nl": [
+                "verstandswerking"
+              ]
+            },
+            {
+              "la": "operatio intellectualis",
+              "nl": [
+                "verstandelijke werking"
+              ]
+            },
+            {
+              "la": "operatio meritoria",
+              "nl": [
+                "verdienstelijke handeling"
+              ]
+            },
+            {
+              "la": "operatio moralis",
+              "nl": [
+                "zedelijke werking"
+              ]
+            },
+            {
+              "la": "operatio naturae",
+              "nl": [
+                "natuurverrichting"
+              ]
+            },
+            {
+              "la": "operatio naturalis",
+              "nl": [
+                "natuurlijke werking"
+              ]
+            },
+            {
+              "la": "operatio peccaminosa",
+              "nl": [
+                "zondige handeling"
+              ]
+            },
+            {
+              "la": "operatio perfecta",
+              "nl": [
+                "volmaakte werking"
+              ]
+            },
+            {
+              "la": "operatio propria",
+              "nl": [
+                "eigen werking"
+              ]
+            },
+            {
+              "la": "operatio sensitiva",
+              "nl": [
+                "zintuigelijke verrichting"
+              ]
+            },
+            {
+              "la": "operatio speculativa",
+              "nl": [
+                "bespiegelend werk"
+              ]
+            },
+            {
+              "la": "operatio supernaturalis",
+              "nl": [
+                "bovennatuurlijke werking"
+              ]
+            },
+            {
+              "la": "operatio transiens",
+              "nl": [
+                "uitgaande verrichting"
+              ]
+            },
+            {
+              "la": "operatio virtutis",
+              "nl": [
+                "deugdzame handeling"
+              ]
+            },
+            {
+              "la": "operatio vitalis",
+              "nl": [
+                "levensverrichting",
+                "levenswerking",
+                "levenswerkzaamheid"
+              ]
+            },
+            {
+              "la": "operatio vitiosa",
+              "nl": [
+                "ondeugdzame handeling"
+              ]
+            }
+          ],
+          "voorbeelden": [
+            {
+              "la": "Operationes actionesve potentiis viribusque priores sunt ratione.",
+              "nl": "Naar het bepalend begrip gaan daden en handelingen de vermogens en krachten vooraf.",
+              "bron_la": "Aristoteles, De anima II, c. 4, 415a20",
+              "gebruikt_woord": "handeling"
+            },
+            {
+              "la": "Modus operationis consequitur formam, quae est operationis principium.",
+              "nl": "De aard der handeling hangt af van den vorm die beginsel van handeling is.",
+              "bron_la": "Thomas, Summa contra gentiles III, 58",
+              "gebruikt_woord": "handeling"
+            },
+            {
+              "la": "Operatio ... vel actio, ex qua sequitur aliquid actum praeter ipsam, est perfectio operati, non operantis, et comparatur ad ipsum sicut ad finem.",
+              "nl": "Handeling of werking waaruit behalve de handeling nog iets anders voortkomt, is de voltrekking van het uitwerksel, niet van den bewerker, en staat tegenover het uitwerksel als tegenover haar einddoel.",
+              "bron_la": "Thomas, Summa contra gentiles I, 100 (onzeker door OCR)",
+              "gebruikt_woord": "handeling / werking",
+              "controle": "bronverwijzing nalezen"
+            },
+            {
+              "la": "Id ... quod est principium in exsecutione, est unde incipit operatio.",
+              "nl": "Dat waaruit een handeling ontstaat is beginsel van uitvoering.",
+              "bron_la": "Thomas, ST I-II, q. 1, a. 4, c.",
+              "gebruikt_woord": "handeling"
+            },
+            {
+              "la": "Optima ... operatio inter operationes humanas est speculatio veritatis.",
+              "nl": "De voortreffelijkste onder de menschelijke handelingen is de beschouwing van de waarheid.",
+              "bron_la": "Thomas, Commentaar op de Ethica X, lectio 10",
+              "gebruikt_woord": "handeling"
+            },
+            {
+              "la": "Ultima rei perfectio est eius operatio.",
+              "nl": "De uiterste volmaaktheid van iets is zijn bedrijvigheid.",
+              "gebruikt_woord": "bedrijvigheid",
+              "controle": "bron niet te lezen in de OCR"
+            },
+            {
+              "la": "Quaedam ... operationes sunt animae, quae exercentur per organa corporalia, sicut visio per oculum, et auditus per aurem.",
+              "nl": "Daar zijn sommige verrichtingen van de ziel die met behulp van lichamelijke organen geschieden; aldus zien we dank zij het oog, hooren we dank zij het oor.",
+              "bron_la": "Thomas, ST I, q. 77, a. 5, c.",
+              "gebruikt_woord": "verrichting"
+            },
+            {
+              "la": "Est ... duplex operatio intellectus: una quidem quae vocatur indivisibilium intelligentia; alia autem operatio est intellectus componentis et dividentis.",
+              "nl": "De werking van het verstand is tweevoudig: namelijk in de ondeelbare dingen; verder is daar nog de werking van het samenstellend en scheidend verstand.",
+              "bron_la": "Thomas, Quodlibet V, a. 9, c.",
+              "gebruikt_woord": "werking"
+            },
+            {
+              "la": "Operationes ... virtutum et vitiorum differunt secundum affirmationem et negationem.",
+              "nl": "De handelingen van deugd en ondeugd staan tegenover elkaar als bevestiging en ontkenning.",
+              "bron_la": "Thomas, Commentaar op de Ethica III, lectio 11",
+              "gebruikt_woord": "handeling"
+            },
+            {
+              "la": "Omnis operatio debet attribui Deo sicut primo et principali agenti.",
+              "nl": "Elke handeling moet aan God als aan den eersten en voornaamsten bewerker worden toegeschreven.",
+              "bron_la": "Thomas, Summa contra gentiles III, 67",
+              "gebruikt_woord": "handeling"
+            }
+          ]
+        },
+        {
+          "sense_id": "operatio.2",
+          "omschrijving": "heelkundige bewerking (niet relevant voor de Summa)",
+          "weergaven_axters": [
+            "heelkundige bewerking"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "operatio caesarea",
+              "nl": [
+                "keizersnede"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Uit de uitdrukkingenlijst: 'handeling' staat bij menselijke en zedelijke daden (humana, virtutis, meritoria, peccaminosa); 'werking' bij verstand, God, natuur en 'naar buiten'; 'verrichting' bij ziel, zintuigen en levensfuncties. Dit is mijn lezing van het patroon, geen regel van Axters.",
+        "Wisselen tussen 'werking' en 'handeling' kan dus goed te verdedigen zijn, afhankelijk van het onderwerp."
+      ]
+    },
+    {
+      "lemma": "opus",
+      "kopregel_nl": [
+        "werk",
+        "handeling",
+        "bedrijvigheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "opus.1",
+          "omschrijving": "werk, handeling, bedrijvigheid",
+          "weergaven_axters": [
+            "werk",
+            "handeling",
+            "bedrijvigheid"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "opera ad extra",
+              "nl": [
+                "werkingen naar buiten"
+              ]
+            },
+            {
+              "la": "opera ad intra",
+              "nl": [
+                "werkingen naar binnen",
+                "innerlijke werkingen"
+              ]
+            },
+            {
+              "la": "opera bona",
+              "nl": [
+                "goede werken",
+                "liefdadigheidswerken"
+              ]
+            },
+            {
+              "la": "opera consilii",
+              "nl": [
+                "aangeraden werken"
+              ]
+            },
+            {
+              "la": "opus externum",
+              "nl": [
+                "uitwendig werk"
+              ]
+            },
+            {
+              "la": "opus internum",
+              "nl": [
+                "inwendig werk"
+              ]
+            },
+            {
+              "la": "opus intellectus",
+              "nl": [
+                "verstandswerk"
+              ]
+            },
+            {
+              "la": "opus meritorium",
+              "nl": [
+                "verdienstelijk werk"
+              ]
+            },
+            {
+              "la": "opera misericordiae",
+              "nl": [
+                "werken van barmhartigheid"
+              ]
+            },
+            {
+              "la": "opus naturae",
+              "nl": [
+                "natuurwerk"
+              ]
+            },
+            {
+              "la": "opus operantis",
+              "nl": [
+                "persoonlijk werk"
+              ]
+            },
+            {
+              "la": "opus operatum",
+              "nl": [
+                "het werk zelf"
+              ]
+            },
+            {
+              "la": "opus praecepti",
+              "nl": [
+                "voorgeschreven werk",
+                "aangepliclit werk"
+              ]
+            },
+            {
+              "la": "opus sensus",
+              "nl": [
+                "zintuigelijke bedrijvigheid"
+              ]
+            },
+            {
+              "la": "opus spirituale",
+              "nl": [
+                "geestelijk werk"
+              ]
+            },
+            {
+              "la": "opus virtuosum",
+              "nl": [
+                "deugdzaam werk"
+              ]
+            },
+            {
+              "la": "opus vitale",
+              "nl": [
+                "levensverrichting"
+              ]
+            },
+            {
+              "la": "opus voluntarium",
+              "nl": [
+                "willijk werk"
+              ]
+            },
+            {
+              "la": "opus voluntatis",
+              "nl": [
+                "wilswerk"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ],
+      "controle": "'aangepliclit' in de OCR is waarschijnlijk 'aangeplicht'"
+    },
+    {
+      "lemma": "philosophus",
+      "kopregel_nl": [
+        "wijsgeer",
+        "de wijsgeer bij uitstek (Aristoteles)"
+      ],
+      "senses": [
+        {
+          "sense_id": "philosophus.1",
+          "omschrijving": "wijsgeer (algemeen)",
+          "weergaven_axters": [
+            "wijsgeer"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        },
+        {
+          "sense_id": "philosophus.2",
+          "omschrijving": "de Wijsgeer bij uitstek, Aristoteles",
+          "weergaven_axters": [
+            "de wijsgeer bij uitstek",
+            "Aristoteles"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": [
+            {
+              "la": "Secundum Philosophum accidens magis proprie dicitur entis quam ens.",
+              "nl": "Naar den Wijsgeer is het juister van een bijkomstigheid te zeggen dat ze bij een wezen thuishoort, dan dat ze zelf een wezen is.",
+              "bron_la": "Thomas, ST I, q. 45, a. 4, c. (aangehaald onder 'accidens')",
+              "gebruikt_woord": "Wijsgeer"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "Axters geeft twee betekenissen, 'wijsgeer' en 'de wijsgeer bij uitstek, Aristoteles'. In de Summa is 'Philosophus' vrijwel altijd de tweede. Of dat in elk geval zo is, moet de terminologiegroep vaststellen; het rapport van Vic laat niet zien welke weergave in de batches B8 en B12 buiten het glossarium valt."
+      ]
+    },
+    {
+      "lemma": "accidens",
+      "kopregel_nl": [
+        "toeval",
+        "bijkomstigheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "accidens.1",
+          "omschrijving": "toeval; vooral in 'per accidens' (bijwoordelijk: toevallig, bij toeval)",
+          "weergaven_axters": [
+            "toeval",
+            "toevalligerwijs",
+            "bij toeval",
+            "op toevallige wijze",
+            "toevallig"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "per accidens",
+              "nl": [
+                "toevalligerwijs",
+                "bij toeval",
+                "op toevallige wijze",
+                "toevallig"
+              ]
+            },
+            {
+              "la": "bonum per accidens",
+              "nl": [
+                "'t toevallig goede"
+              ],
+              "ingang": "bonum"
+            },
+            {
+              "la": "effectus per accidens",
+              "nl": [
+                "toevallig voortgebracht"
+              ],
+              "ingang": "effectus"
+            },
+            {
+              "la": "fieri per accidens",
+              "nl": [
+                "op bijkomstige wijze (worden)"
+              ],
+              "ingang": "fieri"
+            },
+            {
+              "la": "movens per accidens",
+              "nl": [
+                "gevallijk beweger"
+              ],
+              "ingang": "movens"
+            },
+            {
+              "la": "obiectum per accidens",
+              "nl": [
+                "gevallijk voorwerp"
+              ],
+              "ingang": "obiectum"
+            },
+            {
+              "la": "moventia subordinata per accidens",
+              "nl": [
+                "gevallijk aan elkaar (ondergeschikte bewegers)"
+              ],
+              "ingang": "moventia",
+              "controle": "OCR afgebroken"
+            },
+            {
+              "la": "divisio per accidens",
+              "nl": [
+                "indeeling op grond ... (afgebroken)"
+              ],
+              "ingang": "divisio",
+              "controle": "OCR afgebroken"
+            },
+            {
+              "la": "ens per accidens",
+              "nl": [
+                "het niet op zich zelf ... (afgebroken)"
+              ],
+              "ingang": "ens",
+              "controle": "OCR afgebroken"
+            }
+          ],
+          "voorbeelden": [
+            {
+              "la": "Omne ... quod est per accidens, oportet reduci ad id quod est per se.",
+              "nl": "Al wat toevalligerwijs is gaat terug op iets dat uiteraard is.",
+              "bron_la": "Thomas, Summa contra gentiles III, 107",
+              "gebruikt_woord": "toevalligerwijs"
+            },
+            {
+              "la": "Multa accidentia sunt, quibus homines coguntur locum mutare.",
+              "nl": "Daar zijn veel toevallige dingen die een mensch dwingen een andere ruimte te betrekken.",
+              "bron_la": "Thomas, Summa contra gentiles III, 132",
+              "gebruikt_woord": "toevallig"
+            }
+          ]
+        },
+        {
+          "sense_id": "accidens.2",
+          "omschrijving": "bijkomstigheid (wijsgerig: wat in een ander bestaat, tegenover zelfstandigheid)",
+          "weergaven_axters": [
+            "bijkomstigheid"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "accidens absolutum",
+              "nl": [
+                "volstrekte bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens commune",
+              "nl": [
+                "gemeenschappelijke bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens contingens",
+              "nl": [
+                "niet onontbeerlijke bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens inseparabile",
+              "nl": [
+                "onontbeerlijke bijkomstigheid",
+                "onafscheidbare bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens logicum",
+              "nl": [
+                "redekundige bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens permanens",
+              "nl": [
+                "blijvende bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens proprium",
+              "nl": [
+                "onontbeerlijke bijkomstigheid"
+              ]
+            },
+            {
+              "la": "accidens relativum",
+              "nl": [
+                "betrekkelijke bijkomstigheid"
+              ]
+            }
+          ],
+          "voorbeelden": [
+            {
+              "la": "Accidens ... est res, cuius naturae debetur esse in alio.",
+              "nl": "De bijkomstigheid is dat wat van nature bij een ander hoort.",
+              "bron_la": "Thomas, Quodlibet IX, q. 5, ad 2",
+              "gebruikt_woord": "bijkomstigheid",
+              "controle": "bronverwijzing gelezen als 'ix quaest. quodlibet. a. 5, ad 2'; nalezen"
+            },
+            {
+              "la": "Accidentis ... esse est inesse.",
+              "nl": "Het zijn der bijkomstigheid komt hierop neer in een ander te zijn.",
+              "bron_la": "Thomas, ST I, q. 28, a. 2, c.",
+              "gebruikt_woord": "bijkomstigheid"
+            },
+            {
+              "la": "Accidens non est de essentia substantiae.",
+              "nl": "De bijkomstigheid maakt niet deel uit van de wezenheid der zelfstandigheid.",
+              "gebruikt_woord": "bijkomstigheid"
+            },
+            {
+              "la": "Accidentis non est accidens.",
+              "nl": "Een bijkomstigheid kan niet op haar beurt bijkomstigheden hebben.",
+              "bron_la": "Thomas, ST I-II, q. 7, a. 1, arg. 3",
+              "gebruikt_woord": "bijkomstigheid"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "In het rapport van Vic heeft 'accido1' vijf 'afwijkingen', allemaal 'toevallig' (bij 'accidens' in 'per accidens'). Dat komt overeen met sense accidens.1. Het lijkt dus geen fout maar een tweede betekenis; dat moet een lezer van Latijn bevestigen op de zinnen 14035-14044.",
+        "'per accidens' staat bij Axters niet alleen onder 'accidens' maar ook onder 'bonum', 'effectus', 'fieri', 'movens', 'obiectum' en andere ingangen. Een glossarium met alleen de kopregel mist die uitdrukkingen."
+      ]
+    },
+    {
+      "lemma": "ira",
+      "kopregel_nl": [
+        "gramschap",
+        "toorn"
+      ],
+      "senses": [
+        {
+          "sense_id": "ira.1",
+          "omschrijving": "gramschap, toorn; heftige opwelling van de zinnelijke streefkracht",
+          "weergaven_axters": [
+            "gramschap",
+            "toorn"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "ira bona",
+              "nl": [
+                "rechtmatige toorn"
+              ]
+            },
+            {
+              "la": "ira cordis",
+              "nl": [
+                "innerlijke toorn"
+              ]
+            },
+            {
+              "la": "ira fellea",
+              "nl": [
+                "bittere toorn"
+              ]
+            },
+            {
+              "la": "ira imperfecta",
+              "nl": [
+                "onvolmaakte gramschap"
+              ]
+            },
+            {
+              "la": "ira inordinata",
+              "nl": [
+                "ongeregelde gramschap"
+              ]
+            },
+            {
+              "la": "ira mala",
+              "nl": [
+                "onrechtmatige gramschap"
+              ]
+            },
+            {
+              "la": "ira ordinata",
+              "nl": [
+                "geregelde toorn"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Bronvermeldingen bij Axters: 'POTTERS V, 18' en 'QUAADVLIET I, 91'.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/ira op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "satisfactio",
+      "kopregel_nl": [
+        "voldoening",
+        "genoegdoening"
+      ],
+      "senses": [
+        {
+          "sense_id": "satisfactio.1",
+          "omschrijving": "voldoening, genoegdoening",
+          "weergaven_axters": [
+            "voldoening",
+            "genoegdoening"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "satisfactio condigna",
+              "nl": [
+                "gelijkwaardige voldoening"
+              ]
+            },
+            {
+              "la": "satisfactio congrua",
+              "nl": [
+                "billijke genoegdoening"
+              ]
+            },
+            {
+              "la": "satisfactio extrasacramentalis",
+              "nl": [
+                "buitensakramentelijke voldoening"
+              ]
+            },
+            {
+              "la": "satisfactio medicinalis",
+              "nl": [
+                "genezende genoegdoening"
+              ]
+            },
+            {
+              "la": "satisfactio sacramentalis",
+              "nl": [
+                "sakramentelijke genoegdoening"
+              ]
+            },
+            {
+              "la": "satisfactio sufficiens",
+              "nl": [
+                "toereikende genoegdoening"
+              ]
+            },
+            {
+              "la": "satisfactio vicaria",
+              "nl": [
+                "plaatsvervangende voldoening"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Bronvermeldingen: 'POTTERS VI, 318'; 'JANSSENS, Het mysterie der verlossing' 65 en 14.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/satisfactio op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "luxuria",
+      "kopregel_nl": [
+        "onkuischheid",
+        "ontucht"
+      ],
+      "senses": [
+        {
+          "sense_id": "luxuria.1",
+          "omschrijving": "onkuischheid, ontucht",
+          "weergaven_axters": [
+            "onkuischheid",
+            "ontucht"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "luxuria completa",
+              "nl": [
+                "volkomen onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria consummata contra naturam",
+              "nl": [
+                "tegennatuurlijke onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria consummata iuxta naturam",
+              "nl": [
+                "op natuurlijke wijze voltooide onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria externa",
+              "nl": [
+                "uitwendige onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria imperfecta",
+              "nl": [
+                "onvolkomen onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria in sensu lato",
+              "nl": [
+                "oneigenlijke onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria incohata",
+              "nl": [
+                "aanvankelijke onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria incompleta",
+              "nl": [
+                "onvolkomen onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria interna",
+              "nl": [
+                "innerlijke onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria sacrilega",
+              "nl": [
+                "heiligschendende onkuischheid"
+              ]
+            },
+            {
+              "la": "luxuria stricte dicta",
+              "nl": [
+                "eigenlijke onkuischheid"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Overgenomen van ensie.nl/scholastiek-lexicon/luxuria op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "irascibilis",
+      "kopregel_nl": [
+        "toornig",
+        "weerstrevend",
+        "toornige kracht",
+        "weerstreefvermogen"
+      ],
+      "senses": [
+        {
+          "sense_id": "irascibilis.1",
+          "omschrijving": "toornig, weerstrevend (bijvoeglijk naamwoord; 'bvl. nw.')",
+          "weergaven_axters": [
+            "toornig",
+            "weerstrevend"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        },
+        {
+          "sense_id": "irascibilis.2",
+          "omschrijving": "toornige kracht, weerstreefvermogen (zelfstandig naamwoord; 'zst. nw.')",
+          "weergaven_axters": [
+            "toornige kracht",
+            "weerstreefvermogen"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": [
+            {
+              "la": "Irascibilis ... est quasi propugnatrix concupiscibilis.",
+              "nl": "Het weerstreefvermogen is als de verdediger van het begeervermogen.",
+              "bron_la": "Thomas, Commentaar op De anima, lect. 14",
+              "gebruikt_woord": "weerstreefvermogen"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "Overgenomen van ensie.nl/scholastiek-lexicon/irascibilis op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "pietas",
+      "kopregel_nl": [
+        "hoogachting",
+        "eerbiedige voorkomendheid",
+        "gave van godsvrucht"
+      ],
+      "senses": [
+        {
+          "sense_id": "pietas.1",
+          "omschrijving": "hoogachting, eerbiedige voorkomendheid (plichtsbetrachting jegens God, ouders en vaderland)",
+          "weergaven_axters": [
+            "hoogachting",
+            "eerbiedige voorkomendheid"
+          ],
+          "uitdrukkingen": [
+            {
+              "la": "pietas filialis",
+              "nl": [
+                "kinderlijke liefde en hulde piëteit"
+              ]
+            }
+          ],
+          "voorbeelden": []
+        },
+        {
+          "sense_id": "pietas.2",
+          "omschrijving": "gave van godsvrucht (als gave van de Heilige Geest)",
+          "weergaven_axters": [
+            "gave van godsvrucht"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "OCR 'pietas fïlialis' gelezen als 'pietas filialis'. Bronvermeldingen: 'QUAADVLIET II, 105'; 'POTTERS IV, 142'.",
+        "De run heeft zowel 'pietas' als 'pietas1'; 'pietas1' resolvet via de vorm 'pietas' naar deze ingang.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/pietas op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "humilitas",
+      "kopregel_nl": [
+        "ootmoed",
+        "nederigheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "humilitas.1",
+          "omschrijving": "ootmoed, nederigheid",
+          "weergaven_axters": [
+            "ootmoed",
+            "nederigheid"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Overgenomen van ensie.nl/scholastiek-lexicon/humilitas op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "salus",
+      "kopregel_nl": [
+        "heil",
+        "zaligheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "salus.1",
+          "omschrijving": "heil, zaligheid",
+          "weergaven_axters": [
+            "heil",
+            "zaligheid"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "Overgenomen van ensie.nl/scholastiek-lexicon/salus op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "localis",
+      "kopregel_nl": [
+        "plaatselijk",
+        "ruimtelijk"
+      ],
+      "senses": [
+        {
+          "sense_id": "localis.1",
+          "omschrijving": "plaatselijk, ruimtelijk",
+          "weergaven_axters": [
+            "plaatselijk",
+            "ruimtelijk"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "De run heeft het lemma 'local'; dit resolvet via de vorm 'localis' naar deze ingang.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/localis op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "rectitudo",
+      "kopregel_nl": [
+        "rechtgeordendheid",
+        "rechtgeaardheid",
+        "rechtschapenheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "rectitudo.1",
+          "omschrijving": "rechtgeordendheid",
+          "weergaven_axters": [
+            "rechtgeordendheid"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        },
+        {
+          "sense_id": "rectitudo.2",
+          "omschrijving": "rechtgeaardheid, rechtschapenheid",
+          "weergaven_axters": [
+            "rechtgeaardheid",
+            "rechtschapenheid"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": []
+        }
+      ],
+      "observaties_claude": [
+        "OCR 'Rcchtgeordendheid' gelezen als 'Rechtgeordendheid'.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/rectitudo op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "patientia",
+      "kopregel_nl": [
+        "geduld",
+        "lijdzaamheid"
+      ],
+      "senses": [
+        {
+          "sense_id": "patientia.1",
+          "omschrijving": "geduld, lijdzaamheid",
+          "weergaven_axters": [
+            "geduld",
+            "lijdzaamheid"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": [
+            {
+              "la": "Patientia dicitur esse radix et custos omnium virtutum, non quasi directe eas causando et conservando, sed solum removendo prohibens.",
+              "nl": "Geduld heet de wortel en schuts van alle deugden, niet dat het die voortbrengt en in stand houdt, maar het verwijdert de hinderpalen.",
+              "bron_la": "Thomas, Summa theologiae II-II, q. 136, a. 2, ad 3",
+              "gebruikt_woord": "geduld"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "Bronvermelding: 'POTTERS V, 128'.",
+        "Overgenomen van ensie.nl/scholastiek-lexicon/patientia op 2026-12-02."
+      ]
+    },
+    {
+      "lemma": "incorruptibilis",
+      "kopregel_nl": [
+        "onverderfelijk",
+        "onvergankelijk"
+      ],
+      "senses": [
+        {
+          "sense_id": "incorruptibilis.1",
+          "omschrijving": "onverderfelijk, onvergankelijk (tegengesteld aan corruptibilis, verderfelijk)",
+          "weergaven_axters": [
+            "onverderfelijk",
+            "onvergankelijk"
+          ],
+          "uitdrukkingen": [],
+          "voorbeelden": [
+            {
+              "la": "Incorruptibile est prius corruptibili et natura et tempore.",
+              "nl": "Het onvergankelijke komt én in natuurlijk opzicht én in tijdsopzicht voor het vergankelijke.",
+              "bron_la": "Thomas, Commentaar op de Fysica VIII, lect. 19, n. 6",
+              "gebruikt_woord": "onvergankelijk",
+              "controle": "OCR 'opdicht' gelezen als 'opzicht'"
+            }
+          ]
+        }
+      ],
+      "observaties_claude": [
+        "Overgenomen van ensie.nl/scholastiek-lexicon/incorruptibilis op 2026-12-02."
+      ]
+    }
+  ]
+}

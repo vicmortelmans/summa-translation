@@ -90,6 +90,20 @@
 - `glossary_application_inventory.py` accepts `--glossary-dir` and
   `--translation-dir`; `analyse_glossary_consistency.py` accepts `--inventory`
   and `--translation-dir`. Defaults are unchanged.
+- `create_geloofsverdediging.py <merged-translations.json>` builds the paragraph
+  text `Aquino_Summa_00.txt` from a run's finished translations. The merged
+  `translations.json` only has `id` + `translation`; the script recovers each
+  sentence's `reference` from the run's nearest `10_input/*.json` (auto-detected
+  by walking up from the JSON file, or via `--input-dir`) and groups sentences
+  into paragraphs by reference location plus the trailing sequential number
+  (so `arg. 1`, `arg. 2`, … and `ad 1`, `ad 2`, … each start a new paragraph).
+  The paragraph id `<book>.<quaestio>[.<article>].<lemma>` omits that number, so
+  several paragraphs can share one id; appendix references use `ap.<n>`. The
+  parser accepts the real variants (comma after the book, `s. c. N`,
+  `ad arg.`, numeric suffixes) and the script keeps a legacy fallback for
+  records with an embedded `reference` and `dutch`. On `run-complete` it wrote
+  16,012 paragraphs (7,406 distinct ids) from 63,671 sentences with 0 unresolved
+  references.
 
 
 ## Verified in this session
